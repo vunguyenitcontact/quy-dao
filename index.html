@@ -240,6 +240,8 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
       <p class="rules" id="o-rules" hidden><span data-i18n="nameRules">By submitting a name you agree to the rules: names are public, and offensive names are not tolerated and get removed.</span> <a href="https://vunguyenitcontact.github.io/quy-dao/privacy.html#rules" target="_blank" rel="noopener" data-i18n="rulesLink">Read the rules</a></p>
       <button class="link" id="b-board2" type="button" data-i18n="viewBoard">View ranking</button>
     </div>
+    <button id="b-bonus" class="btn hot" type="button" hidden><span id="o-bonus">Watch an ad: +1 try</span><small id="o-bonus-sub"></small></button>
+    <button id="b-revive" class="btn hot" type="button" hidden><span id="o-revive">Watch an ad to keep going</span><small id="o-revive-sub"></small></button>
     <div class="row">
       <button id="b-retry" class="btn primary"><span id="o-retry">Play again</span><small id="o-left">Space</small></button>
       <button id="b-share" class="btn hot"><span data-i18n="share">Share score</span><small data-i18n="shareSub">challenge friends</small></button>
@@ -295,6 +297,19 @@ const SB_URL = 'https://nomxgglbwziexlploehg.supabase.co';
 const SB_KEY = 'sb_publishable_TkAF_1FVW0_ifsMtYrrv-g_I7uRRgyk';
 // Cầu nối tới app iPhone (chỉ có khi chạy trong app): rung và bảng chia sẻ của máy
 const NATIVE = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.qd) || null;
+// Quảng cáo chỉ có trong app (app đặt window.QD_ADS = true). Bản web không có quảng cáo.
+const ADS = { native: !!(NATIVE && window.QD_ADS), pending: {}, seq: 0, busy: false };
+// Hiện một quảng cáo qua app. Kết quả: 'shown' | 'rewarded' | 'dismissed' | 'unavailable' | 'timeout'.
+function showAd(kind) {
+  return new Promise(res => {
+    if (!ADS.native) { res('unavailable'); return; }
+    const id = 'a' + (++ADS.seq);
+    ADS.pending[id] = res;
+    try { NATIVE.postMessage({ type: 'ad', kind, id }); } catch (e) { delete ADS.pending[id]; res('unavailable'); return; }
+    setTimeout(() => { if (ADS.pending[id]) { delete ADS.pending[id]; res('timeout'); } }, 180000);
+  });
+}
+window.qdAdResult = (id, result) => { const r = ADS.pending[id]; if (r) { delete ADS.pending[id]; r(result); } };
 const DAILY_TRIES = 3;
 
 const $ = id => document.getElementById(id);
@@ -365,6 +380,11 @@ const I18N = {
     bdEmptyToday: 'Nobody is on the board yet today. Play the Daily challenge to be first.', bdEmpty: 'No scores here yet.', bdFail: "Couldn't load the ranking. ",
     yourName: n => `Your name: ${n}`, noName: "You haven't set a name", rename: 'Change name', setName: 'Set name', save: 'Save', you: ' (you)',
     rowPlanets: n => `${n} ${n === 1 ? 'planet' : 'planets'}`, rowDay: d => ` · ${d}`,
+    dailyBonus: 'Watch an ad: +1 try', bonusLeft: n => `${n} bonus ${n === 1 ? 'try' : 'tries'} left today`,
+    bonusGranted: '+1 try. Good luck!', adNotFinished: 'Watch the whole ad to get the reward.', adUnavailable: 'No ad available right now. Try again in a moment.',
+    noteOutBonus: (n, best, b) => `All ${n} tries used. Your daily score is <b>${best}</b>. Watch an ad for 1 more try on today's map (${b} left today), or keep going in free play.`,
+    bonusUnranked: 'Bonus tries are just for fun and do not count on the ranking.',
+    revive: 'Watch an ad to keep going', reviveSub: 'continue from the last planet, once per run',
     rowMore: n => `Options for ${n}`, sheetHint: 'Report a name that is offensive, or hide this player on your device.',
     sheetReport: 'Report this name', sheetHide: 'Hide this player', cancel: 'Cancel',
     reported: 'Reported. Thank you. We review reports within 24 hours.', reportFail: "Couldn't send the report. Please try again.",
@@ -420,6 +440,11 @@ const I18N = {
     bdEmptyToday: 'Chưa ai lên bảng hôm nay. Chơi Thử thách hôm nay để là người đầu tiên.', bdEmpty: 'Chưa có điểm nào ở đây.', bdFail: 'Không tải được bảng xếp hạng. ',
     yourName: n => `Tên của bạn: ${n}`, noName: 'Bạn chưa đặt tên', rename: 'Đổi tên', setName: 'Đặt tên', save: 'Lưu', you: ' (bạn)',
     rowPlanets: n => `${n} hành tinh`, rowDay: d => ` · ngày ${d}`,
+    dailyBonus: 'Xem quảng cáo: +1 lượt', bonusLeft: n => `còn ${n} lượt thêm hôm nay`,
+    bonusGranted: '+1 lượt. Chúc may mắn!', adNotFinished: 'Xem hết quảng cáo để nhận thưởng nhé.', adUnavailable: 'Chưa có quảng cáo, thử lại sau ít phút nhé.',
+    noteOutBonus: (n, best, b) => `Bạn đã dùng hết ${n} lượt. Điểm ngày đang là <b>${best}</b>. Xem quảng cáo để chơi thêm 1 lượt bản đồ hôm nay (còn ${b} lượt thêm), hoặc chơi tiếp ở chế độ tự do.`,
+    bonusUnranked: 'Lượt thêm chỉ để chơi vui, không tính lên bảng xếp hạng.',
+    revive: 'Xem quảng cáo để chơi tiếp', reviveSub: 'bay tiếp từ hành tinh vừa rời, một lần mỗi ván',
     rowMore: n => `Tuỳ chọn cho ${n}`, sheetHint: 'Báo cáo tên phản cảm, hoặc ẩn người chơi này trên máy bạn.',
     sheetReport: 'Báo cáo tên này', sheetHide: 'Ẩn người chơi này', cancel: 'Huỷ',
     reported: 'Đã báo cáo. Cảm ơn bạn. Báo cáo được xem trong vòng 24 giờ.', reportFail: 'Chưa gửi được báo cáo. Thử lại nhé.',
@@ -684,6 +709,7 @@ function die(g, kind) {
   const c = g.comet;
   if (c.state === 'dead') return;
   c.state = 'dead'; g.over = true;
+  g.reviveAt = kind === 'lost' ? c.from : c.p;   // hành tinh an toàn gần nhất, dùng khi hồi sinh
   g.death = kind === 'lost' && g.minRatio < 1.35 ? 'near' : kind === 'crash' && g.planets[c.p].kind === 'hot' ? 'hot' : kind;
   g.grid.push('💥');
   // tia lửa nhanh bắn xa + mảnh vỡ chậm, hai vòng sóng xung kích và một chớp sáng
@@ -1119,14 +1145,19 @@ const RANK_AT = [0, 10, 25, 50, 90, 150];   // mốc điểm của từng danh h
 const rankOf = s => { let i = 0; RANK_AT.forEach((v, k) => { if (s >= v) i = k; }); return t('ranks')[i]; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-function getDaily() { const d = store.get('qd-daily', null); return d && d.date === TODAY ? d : { date: TODAY, used: 0, best: 0, runs: [] }; }
+function getDaily() { const d = store.get('qd-daily', null); return d && d.date === TODAY ? d : { date: TODAY, used: 0, best: 0, runs: [], bonus: 0 }; }
+const triesTotal = d => DAILY_TRIES + (d.bonus || 0);          // 3 lượt + số lượt thêm đã nhận hôm nay
+const bonusLeft = d => Math.max(0, (Number(CFG.bonus_tries_max) || 0) - (d.bonus || 0));
+// Có được mời xem quảng cáo để thêm lượt không: hết lượt, còn quyền thêm, app có quảng cáo, công tắc đang bật
+const canBonus = d => ADS.native && CFG.ads_enabled && CFG.bonus_tries_enabled && d.used >= triesTotal(d) && bonusLeft(d) > 0;
 function saveDaily(d) { store.set('qd-daily', d); }
 
 function refreshMenu() {
-  const d = getDaily(), left = DAILY_TRIES - d.used;
+  const d = getDaily(), left = triesTotal(d) - d.used;
   $('m-day').textContent = t('dayLabel', dayNo(TODAY), fmtDate(TODAY));
   const bd = $('b-daily');
-  if (left > 0) { bd.disabled = false; $('m-daily').textContent = t('daily'); $('m-left').textContent = t('triesLeft', left, DAILY_TRIES); }
+  if (left > 0) { bd.disabled = false; $('m-daily').textContent = t('daily'); $('m-left').textContent = t('triesLeft', left, triesTotal(d)); }
+  else if (canBonus(d)) { bd.disabled = false; $('m-daily').textContent = t('dailyBonus'); $('m-left').textContent = t('bonusLeft', bonusLeft(d)); }
   else { bd.disabled = true; $('m-daily').textContent = t('dailyOut'); $('m-left').textContent = t('newMapIn', untilMidnight()); }
   const fb = store.get('qd-best', 0);
   const parts = [];
@@ -1151,24 +1182,26 @@ function startRun(md) {
   let seed, target = 0, date = 0;
   if (md === 'daily') {
     const d = getDaily();
-    if (d.used >= DAILY_TRIES) { md = 'free'; }
+    if (d.used >= triesTotal(d)) { md = 'free'; }
     else { d.used++; saveDaily(d); attemptNo = d.used; seed = seedOf(TODAY); date = TODAY; if (challenge && challenge.date === TODAY) target = challenge.score; }
   }
   if (md === 'challenge') { seed = seedOf(challenge.date); date = challenge.date; target = challenge.score; }
   if (md === 'free') seed = randSeed();
   mode = md;
   game = newRun(seed, { target, date });
+  game.bonus = md === 'daily' && attemptNo > DAILY_TRIES;   // lượt thêm nhờ xem quảng cáo
   state = 'play';
   $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false; $('o-text').hidden = true;
   const hb = document.createElement('b');
   hb.textContent = md === 'daily' ? t('hudDay', dayNo(TODAY)) : md === 'challenge' ? t('hudChallenge', fmtDate(date)) : t('hudFree');
   $('h-mode').replaceChildren(hb);
-  $('h-sub').textContent = md === 'daily' ? t('hudTry', attemptNo, DAILY_TRIES) + (target ? t('hudNeed', target + 1) : '') : target ? t('hudTarget', target + 1) : getDaily().used >= DAILY_TRIES ? t('hudNoCount') : t('hudBest', store.get('qd-best', 0));
-  if (md === 'free' && getDaily().used >= DAILY_TRIES) toast(t('toastFreeNow', DAILY_TRIES));
+  const dn = getDaily();
+  $('h-sub').textContent = md === 'daily' ? t('hudTry', attemptNo, triesTotal(dn)) + (target ? t('hudNeed', target + 1) : '') : target ? t('hudTarget', target + 1) : dn.used >= triesTotal(dn) ? t('hudNoCount') : t('hudBest', store.get('qd-best', 0));
+  if (md === 'free' && dn.used >= triesTotal(dn)) toast(t('toastFreeNow', triesTotal(dn)));
   hudScore(game);
 }
 function acceptChallenge() {
-  if (challenge.date === TODAY && getDaily().used < DAILY_TRIES) startRun('daily'); else startRun('challenge');
+  if (challenge.date === TODAY && getDaily().used < triesTotal(getDaily())) startRun('daily'); else startRun('challenge');
 }
 
 let lastScore = -1, lastStreak = -1;
@@ -1186,9 +1219,14 @@ function onGameOver(g) {
   if (g.auto) { attract = newRun(randSeed(), { auto: true }); return; }
   state = 'over';
   let best, isNew = false;
+  // Chơi tự do: đếm số ván để biết khi nào hiện quảng cáo toàn màn hình (đếm một lần mỗi ván, kể cả khi hồi sinh)
+  if (mode === 'free' && !g.counted) { g.counted = true; store.set('qd-free-total', store.get('qd-free-total', 0) + 1); store.set('qd-free-since', store.get('qd-free-since', 0) + 1); }
+  // Hỏi quyền theo dõi của Apple sau ván đầu tiên (không hỏi ngay lúc mở app)
+  if (ADS.native && CFG.ads_enabled && !store.get('qd-att-asked', false)) { store.set('qd-att-asked', true); setTimeout(() => { try { NATIVE.postMessage({ type: 'att' }); } catch (e) {} }, 1200); }
+  const counts = !g.bonus || CFG.bonus_tries_ranked;   // lượt thêm có tính lên bảng xếp hạng không
   if (mode === 'daily') {
     const d = getDaily(); d.runs.push(g.score);
-    if (g.score > d.best || d.bestPlanets == null) { isNew = g.score > d.best && d.runs.length > 1; d.best = Math.max(d.best, g.score); d.bestPlanets = g.maxIdx; d.bestStreak = g.bestStreak; }
+    if (counts && (g.score > d.best || d.bestPlanets == null)) { isNew = g.score > d.best && d.runs.length > 1; d.best = Math.max(d.best, g.score); d.bestPlanets = g.maxIdx; d.bestStreak = g.bestStreak; }
     saveDaily(d); best = d.best;
   } else if (mode === 'free') {
     const fb = store.get('qd-best', 0);
@@ -1199,7 +1237,7 @@ function onGameOver(g) {
     if (g.score > cb) store.set(k, g.score);
     best = Math.max(cb, g.score);
   }
-  $('o-ctx').textContent = (mode === 'daily' ? t('overDaily', dayNo(TODAY), attemptNo, DAILY_TRIES) : mode === 'challenge' ? t('overChallenge', fmtDate(g.date)) : t('overFree')) + t('zoneN', zoneOf(g.maxIdx) + 1);
+  $('o-ctx').textContent = (mode === 'daily' ? t('overDaily', dayNo(TODAY), attemptNo, triesTotal(getDaily())) : mode === 'challenge' ? t('overChallenge', fmtDate(g.date)) : t('overFree')) + t('zoneN', zoneOf(g.maxIdx) + 1);
   $('o-new').hidden = !isNew;
   $('o-score').textContent = g.score;
   $('o-rank').textContent = rankOf(g.score);
@@ -1218,21 +1256,23 @@ function onGameOver(g) {
   const retry = $('b-retry'), note = $('o-note'), dd = getDaily();
   note.hidden = true;
   if (mode === 'daily') {
-    const left = DAILY_TRIES - dd.used;
+    const left = triesTotal(dd) - dd.used;
     $('o-retry').textContent = left > 0 ? t('retry') : t('retryFree');
     $('o-left').textContent = left > 0 ? t('leftToday', left) : t('notCounted');
     if (left <= 0) {
       note.hidden = false;
-      note.innerHTML = t('noteOut', DAILY_TRIES, dd.best, untilMidnight());
+      note.innerHTML = canBonus(dd) ? t('noteOutBonus', triesTotal(dd), dd.best, bonusLeft(dd)) : t('noteOut', triesTotal(dd), dd.best, untilMidnight());
     }
   } else {
     $('o-retry').textContent = t('retry'); $('o-left').textContent = matchMedia('(pointer: coarse)').matches ? t('retryNow') : t('retrySpace');
-    if (mode === 'free' && dd.used >= DAILY_TRIES) { note.hidden = false; note.innerHTML = t('noteFree', dd.best); }
+    if (mode === 'free' && dd.used >= triesTotal(dd)) { note.hidden = false; note.innerHTML = t('noteFree', dd.best); }
   }
+  refreshAdButtons(g);
   $('hud').hidden = true;
   $('over').hidden = false;
   retry.focus({ preventScroll: true });
-  showRankBox(g);
+  if (g.bonus && !CFG.bonus_tries_ranked) { $('o-rankbox').hidden = false; $('o-nameform').hidden = true; $('o-rules').hidden = true; $('o-rankmsg').textContent = t('bonusUnranked'); }
+  else showRankBox(g);
 }
 function gridCells(grid) { return grid.length <= 40 ? grid.slice() : grid.slice(0, 38).concat('…', grid[grid.length - 1]); }
 
@@ -1275,6 +1315,9 @@ function toggleMute() { muted = !muted; store.set('qd-mute', muted); renderMute(
 // Khi game bị nhúng trong khung của trang khác (ví dụ bản xem trên claude.ai) thì khung đó chặn kết nối ra ngoài → tắt bảng xếp hạng ở đó
 let IS_TOP = false; try { IS_TOP = window.top === window.self; } catch (e) {}
 const LB_ON = !!(SB_URL && SB_KEY) && IS_TOP;
+// Công tắc từ xa (bảng app_config trên Supabase). Giá trị mặc định dùng khi chưa tải được.
+const CFG_DEFAULT = { ads_enabled: true, interstitial_every: 3, interstitial_min_seconds: 180, interstitial_grace_runs: 5, bonus_tries_enabled: true, bonus_tries_max: 2, bonus_tries_ranked: true, revive_enabled: false };
+let CFG = Object.assign({}, CFG_DEFAULT, store.get('qd-cfg', {}));
 function rpc(fn, args) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = setTimeout(() => ctl && ctl.abort(), 9000);
@@ -1439,6 +1482,77 @@ if (LB_ON) {
   });
 } else $('m-row').style.gridTemplateColumns = '1fr';
 
+/* ---------- quảng cáo ---------- */
+function pauseAudio() { try { if (ac) ac.suspend(); } catch (e) {} }
+function resumeAudio() { try { if (ac && !muted) ac.resume(); } catch (e) {} }
+// Hiện nút thêm lượt / hồi sinh trên màn kết quả theo công tắc từ xa
+function refreshAdButtons(g) {
+  const dd = getDaily();
+  const bonusOn = mode === 'daily' && canBonus(dd);
+  $('b-bonus').hidden = !bonusOn;
+  if (bonusOn) { $('o-bonus').textContent = t('dailyBonus'); $('o-bonus-sub').textContent = t('bonusLeft', bonusLeft(dd)); }
+  const reviveOn = mode === 'free' && g && ADS.native && CFG.ads_enabled && CFG.revive_enabled && !g.revived;
+  $('b-revive').hidden = !reviveOn;
+  if (reviveOn) { $('o-revive').textContent = t('revive'); $('o-revive-sub').textContent = t('reviveSub'); }
+}
+function withAd(kind) {
+  if (ADS.busy) return Promise.resolve('busy');
+  ADS.busy = true; pauseAudio();
+  return showAd(kind).then(r => { ADS.busy = false; resumeAudio(); return r; });
+}
+function rewardToast(r) { toast(r === 'dismissed' ? t('adNotFinished') : t('adUnavailable')); }
+// Xem quảng cáo có thưởng để thêm một lượt Thử thách hôm nay, rồi vào chơi luôn
+function watchForBonus() {
+  if (!canBonus(getDaily())) return;
+  withAd('rewarded').then(r => {
+    if (r === 'busy') return;
+    if (r !== 'rewarded') { rewardToast(r); return; }
+    const d = getDaily(); d.bonus = (d.bonus || 0) + 1; saveDaily(d);
+    toast(t('bonusGranted'));
+    startRun('daily');
+  });
+}
+// Chơi tự do: trước khi vào ván mới, hiện quảng cáo toàn màn hình nếu đủ điều kiện
+function shouldInterstitial() {
+  if (!ADS.native || !CFG.ads_enabled) return false;
+  const every = Number(CFG.interstitial_every) || 0;
+  if (every <= 0) return false;
+  if (store.get('qd-free-total', 0) < (Number(CFG.interstitial_grace_runs) || 0)) return false;
+  if (store.get('qd-free-since', 0) < every) return false;
+  return Date.now() - store.get('qd-last-ad', 0) >= (Number(CFG.interstitial_min_seconds) || 0) * 1000;
+}
+function startFree() {
+  if (ADS.busy) return;
+  if (!shouldInterstitial()) { startRun('free'); return; }
+  withAd('interstitial').then(r => {
+    if (r === 'busy') return;
+    if (r === 'shown') { store.set('qd-free-since', 0); store.set('qd-last-ad', Date.now()); }
+    startRun('free');
+  });
+}
+// Chơi tự do: xem quảng cáo có thưởng để bay tiếp từ hành tinh vừa rời (một lần mỗi ván)
+function watchForRevive() {
+  const g = game;
+  if (!g || g.revived || mode !== 'free') return;
+  withAd('rewarded').then(r => {
+    if (r === 'busy') return;
+    if (r !== 'rewarded') { rewardToast(r); return; }
+    reviveRun(g);
+  });
+}
+function reviveRun(g) {
+  const idx = Math.max(0, Math.min(g.reviveAt || 0, g.planets.length - 1)), P = g.planets[idx], c = g.comet;
+  Object.assign(c, { state: 'orbit', p: idx, th: -Math.PI / 2, w: P.w, t: -1, tAll: 0, nextTick: 0 });
+  c.rho0 = c.rhoEntry = c.rho = P.r + (P.cap - P.r) * 0.72;
+  c.decay = (c.rho0 - (P.r + 5)) / P.life;
+  if (g.grid[g.grid.length - 1] === '💥') g.grid[g.grid.length - 1] = '💖';
+  Object.assign(g, { over: false, shown: false, deadT: 0, death: '', revived: true, flash: 0, shake: 0 });
+  g.trail.length = 0;
+  state = 'play';
+  $('over').hidden = true; $('hud').hidden = false;
+  hudScore(g);
+}
+
 /* ---------- input ---------- */
 cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play' && game) { audio(); launch(game); } });
 window.addEventListener('keydown', e => {
@@ -1452,10 +1566,16 @@ window.addEventListener('keydown', e => {
   else if (e.code === 'KeyM') toggleMute();
 });
 function goMenu() { state = 'menu'; $('over').hidden = true; $('hud').hidden = true; $('menu').hidden = false; refreshMenu(); }
-$('b-daily').addEventListener('click', () => startRun('daily'));
-$('b-free').addEventListener('click', () => startRun('free'));
+$('b-daily').addEventListener('click', () => { const d = getDaily(); if (d.used < triesTotal(d)) startRun('daily'); else watchForBonus(); });
+$('b-free').addEventListener('click', startFree);
+$('b-bonus').addEventListener('click', watchForBonus);
+$('b-revive').addEventListener('click', watchForRevive);
 $('b-challenge').addEventListener('click', acceptChallenge);
-$('b-retry').addEventListener('click', () => startRun(mode === 'daily' && getDaily().used >= DAILY_TRIES ? 'free' : mode));
+$('b-retry').addEventListener('click', () => {
+  if (ADS.busy) return;
+  const d = getDaily(), md = mode === 'daily' && d.used >= triesTotal(d) ? 'free' : mode;
+  if (md === 'free') startFree(); else startRun(md);
+});
 $('b-share').addEventListener('click', share);
 $('b-menu').addEventListener('click', goMenu);
 $('b-mute').addEventListener('click', toggleMute);
@@ -1467,6 +1587,11 @@ window.addEventListener('resize', resize);
 /* ---------- boot ---------- */
 resize();
 applyLang();
+if (LB_ON) rpc('get_config', {}).then(c => {
+  if (!c || typeof c !== 'object') return;
+  CFG = Object.assign({}, CFG_DEFAULT, c); store.set('qd-cfg', c);
+  if (state === 'menu') refreshMenu(); else if (state === 'over') refreshAdButtons(game);
+}).catch(() => {});
 attract = newRun(randSeed(), { auto: true });
 let last = performance.now();
 function frame(now) {
@@ -1477,6 +1602,9 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 window.__qd = {
+  get cfg() { return CFG; }, setCfg(o) { Object.assign(CFG, o); }, ads: ADS,
+  // chạy game thêm `sec` giây mà không cần khung hình (để kiểm thử khi trình duyệt bị ẩn)
+  step(sec) { const g = state === 'menu' ? attract : game; if (!g) return; for (let i = 0; i < sec * 600; i++) update(g, 1 / 600); },
   get game() { return game; }, get attract() { return attract; }, launch: () => game && launch(game),
   // kết xuất tiếng nổ ra bộ đệm (không phát ra loa) để đo: đỉnh, độ to theo thời gian, độ "sáng" đầu và cuối
   renderBoom(kind) {
