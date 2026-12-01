@@ -119,8 +119,8 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
 .boardcard{max-height:100%;min-height:0}
 .board-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .board-head h2{margin:0;font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;background:rgba(0,0,0,.25)}
-.tabs button{appearance:none;border:0;border-radius:10px;background:none;color:var(--muted);font:700 14px var(--f-body);padding:9px 4px;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:rgba(0,0,0,.25)}
+.tabs button{appearance:none;border:0;border-radius:10px;background:none;color:var(--muted);font:700 13px var(--f-body);padding:9px 2px;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected="true"]{background:var(--sun);color:var(--on-sun)}
 .tabs button:focus-visible{outline:3px solid var(--comet);outline-offset:2px}
 .board-sub{margin:0;font-size:13px;color:var(--muted);text-align:center}
@@ -288,6 +288,7 @@ body[data-season=thanksgiving] .eyebrow{color:#ffc069}
     <div class="tabs" role="tablist">
       <button role="tab" type="button" data-tab="today" aria-selected="true" data-i18n="tabToday">Today</button>
       <button role="tab" type="button" data-tab="yday" aria-selected="false" data-i18n="tabYday">Yesterday</button>
+      <button role="tab" type="button" data-tab="boss" aria-selected="false" data-i18n="tabBoss">Boss</button>
       <button role="tab" type="button" data-tab="all" aria-selected="false" data-i18n="tabAll">All-time</button>
     </div>
     <p class="board-sub" id="bd-sub"></p>
@@ -411,11 +412,13 @@ const I18N = {
     shLine: (p, z, zn, st) => `🪐 ${p} planets · Zone ${z} (${zn}) · 🔥 streak ${st}`, shRank: (r, n) => `🏆 Rank ${r}/${n} today`,
     shTitle: r => `Title: ${r}`, shApp: u => `iPhone app 👉 ${u}`, getApp: 'Get the iPhone app on the App Store', shTry: u => `Play it 👉 ${u}`, shBeat: u => `Beat my score 👉 ${u}`, shCode: c => `Challenge code: ${c}`,
     copied: 'Copied! Paste it in a chat to challenge your friends', copyManual: 'Select and copy the text below',
-    lbNeedName: "Enter a name to put your score on today's ranking.", lbSending: 'Sending your score…', lbSent: 'Score sent.',
+    lbNeedName: "Enter a name to put your score on today's ranking.", lbNeedNameBoss: "Enter a name to put your score on this week's ranking.", lbSending: 'Sending your score…', lbSent: 'Score sent.',
     lbRank: (r, n) => `Rank <b>#${r}</b> of ${n} ${n === 1 ? 'player' : 'players'} today`, lbYourBest: s => ` (your best: ${s})`,
     lbSendFail: "Couldn't send your score. Check your connection. ", lbRejected: "The server didn't accept this score. ", retryLink: 'Try again',
     namePh: 'Your name', nameAria: 'Name shown on the ranking', joinBoard: 'Submit', viewBoard: 'View ranking',
-    boardTitle: 'Ranking', closeBoard: 'Close ranking', tabToday: 'Today', tabYday: 'Yesterday', tabAll: 'All-time',
+    boardTitle: 'Ranking', closeBoard: 'Close ranking', tabToday: 'Today', tabYday: 'Yesterday', tabAll: 'All-time', tabBoss: 'Boss',
+    bdBoss: (name, n) => `${name} · week ${n} · best score this week`, bdEmptyBoss: name => `Nobody is on the ${name} board yet this week. Play it to be first.`,
+    lbRankBoss: (r, n) => `Rank <b>#${r}</b> of ${n} ${n === 1 ? 'player' : 'players'} this week`,
     bdToday: (n, d) => `Map of day #${n} · ${d}`, bdYday: d => `Final results for ${d}`, bdAll: "Each player's best score ever",
     bdPlayers: n => ` · ${n} ${n === 1 ? 'player' : 'players'}`, loading: 'Loading…',
     bdEmptyToday: 'Nobody is on the board yet today. Play the Daily challenge to be first.', bdEmpty: 'No scores here yet.', bdFail: "Couldn't load the ranking. ",
@@ -439,7 +442,7 @@ const I18N = {
     seasonName: { xmas: 'Christmas', newyear: 'New Year', tet: 'Lunar New Year', valentine: "Valentine's Day", trungthu: 'Mid-Autumn', halloween: 'Halloween', thanksgiving: 'Thanksgiving' },
     seasonMsg: { xmas: '🎄 Merry Christmas! Play one run to unlock the Christmas Star skin.', newyear: '🎆 Happy New Year! Play one run to unlock the Firework skin.', tet: '🧧 Happy Lunar New Year! Play one run to unlock the Lucky Blossom skin.', valentine: "💘 Happy Valentine's Day! Play one run to unlock the Sweetheart skin.", trungthu: '🏮 Happy Mid-Autumn Festival! Play one run to unlock the Star Lantern skin.', halloween: '🎃 Happy Halloween! Play one run to unlock the Pumpkin skin.', thanksgiving: '🍂 Happy Thanksgiving! Play one run to unlock the Autumn Leaf skin.' },
     skins: 'Comet skins', skinsTitle: 'Comet skins', closeSkins: 'Close skins', skinsSub: 'Unlock new looks by playing. They change how your comet looks, not how it flies.',
-    skinOn: 'Equipped', skinUse: 'Tap to use', skinNew: n => `New skin unlocked: ${n}! Open Comet skins to use it.`,
+    skinOn: 'Equipped', skinOnSeason: 'Equipped for the season', skinUse: 'Tap to use', skinNew: n => `New skin unlocked: ${n}! Open Comet skins to use it.`,
     req: {
       score: n => `Score ${n} in one run`, planets: n => `Reach ${n} planets in total`, streak: n => `Get a ×${n} perfect streak`, zone: n => `Reach zone ${n}`,
       days: n => `Play the daily on ${n} different days`, boss: n => `Score ${n} on a weekly boss`, season: name => `Play one run during ${name}`, seasonOver: name => `Comes back next ${name}`
@@ -484,11 +487,13 @@ const I18N = {
     shLine: (p, z, zn, st) => `🪐 ${p} hành tinh · Vùng ${z} (${zn}) · 🔥 chuỗi ${st}`, shRank: (r, n) => `🏆 Hạng ${r}/${n} hôm nay`,
     shTitle: r => `Danh hiệu: ${r}`, shApp: u => `App iPhone 👉 ${u}`, getApp: 'Tải app iPhone trên App Store', shTry: u => `Chơi thử 👉 ${u}`, shBeat: u => `Vượt mặt mình đi 👉 ${u}`, shCode: c => `Mã thách đấu: ${c}`,
     copied: 'Đã chép! Dán vào Messenger, Zalo hay TikTok để thách bạn bè', copyManual: 'Bôi đen và chép đoạn bên dưới nhé',
-    lbNeedName: 'Nhập tên để ghi điểm lên bảng xếp hạng hôm nay.', lbSending: 'Đang gửi điểm lên bảng xếp hạng…', lbSent: 'Đã gửi điểm.',
+    lbNeedName: 'Nhập tên để ghi điểm lên bảng xếp hạng hôm nay.', lbNeedNameBoss: 'Nhập tên để ghi điểm lên bảng xếp hạng tuần này.', lbSending: 'Đang gửi điểm lên bảng xếp hạng…', lbSent: 'Đã gửi điểm.',
     lbRank: (r, n) => `Hạng <b>#${r}</b> trong ${n} người chơi hôm nay`, lbYourBest: s => ` (điểm tốt nhất của bạn: ${s})`,
     lbSendFail: 'Không gửi được điểm, kiểm tra mạng nhé. ', lbRejected: 'Máy chủ không nhận điểm này. ', retryLink: 'Thử lại',
     namePh: 'Tên của bạn', nameAria: 'Tên hiện trên bảng xếp hạng', joinBoard: 'Lên bảng', viewBoard: 'Xem bảng xếp hạng',
-    boardTitle: 'Bảng xếp hạng', closeBoard: 'Đóng bảng xếp hạng', tabToday: 'Hôm nay', tabYday: 'Hôm qua', tabAll: 'Kỷ lục',
+    boardTitle: 'Bảng xếp hạng', closeBoard: 'Đóng bảng xếp hạng', tabToday: 'Hôm nay', tabYday: 'Hôm qua', tabAll: 'Kỷ lục', tabBoss: 'Màn trùm',
+    bdBoss: (name, n) => `${name} · tuần ${n} · điểm cao nhất tuần này`, bdEmptyBoss: name => `Chưa ai lên bảng ${name} tuần này. Chơi ngay để là người đầu tiên.`,
+    lbRankBoss: (r, n) => `Hạng <b>#${r}</b> trong ${n} người chơi tuần này`,
     bdToday: (n, d) => `Bản đồ ngày #${n} · ${d}`, bdYday: d => `Kết quả chung cuộc ngày ${d}`, bdAll: 'Điểm cao nhất của mỗi người từ trước tới nay',
     bdPlayers: n => ` · ${n} người chơi`, loading: 'Đang tải…',
     bdEmptyToday: 'Chưa ai lên bảng hôm nay. Chơi Thử thách hôm nay để là người đầu tiên.', bdEmpty: 'Chưa có điểm nào ở đây.', bdFail: 'Không tải được bảng xếp hạng. ',
@@ -512,7 +517,7 @@ const I18N = {
     seasonName: { xmas: 'Giáng Sinh', newyear: 'Năm Mới', tet: 'Tết', valentine: 'Valentine', trungthu: 'Trung Thu', halloween: 'Halloween', thanksgiving: 'Lễ Tạ Ơn' },
     seasonMsg: { xmas: '🎄 Giáng Sinh vui vẻ! Chơi một ván để mở skin Sao Giáng Sinh.', newyear: '🎆 Chúc mừng năm mới! Chơi một ván để mở skin Pháo Hoa.', tet: '🧧 Chúc mừng năm mới! Chơi một ván để mở skin Hoa Mai.', valentine: '💘 Valentine ngọt ngào! Chơi một ván để mở skin Trái Tim.', trungthu: '🏮 Trung Thu vui vẻ! Chơi một ván để mở skin Đèn Ông Sao.', halloween: '🎃 Halloween vui vẻ! Chơi một ván để mở skin Bí Ngô.', thanksgiving: '🍂 Mừng Lễ Tạ Ơn! Chơi một ván để mở skin Lá Thu.' },
     skins: 'Skin sao chổi', skinsTitle: 'Skin sao chổi', closeSkins: 'Đóng skin', skinsSub: 'Chơi để mở khoá skin mới. Skin chỉ đổi vẻ ngoài, không đổi cách bay.',
-    skinOn: 'Đang dùng', skinUse: 'Chạm để dùng', skinNew: n => `Mở khoá skin mới: ${n}! Vào Skin sao chổi để dùng.`,
+    skinOn: 'Đang dùng', skinOnSeason: 'Tự dùng dịp lễ này', skinUse: 'Chạm để dùng', skinNew: n => `Mở khoá skin mới: ${n}! Vào Skin sao chổi để dùng.`,
     req: {
       score: n => `Đạt ${n} điểm trong một ván`, planets: n => `Bay qua tổng cộng ${n} hành tinh`, streak: n => `Lập chuỗi hoàn hảo ×${n}`, zone: n => `Tới vùng ${n}`,
       days: n => `Chơi thử thách hôm nay ${n} ngày khác nhau`, boss: n => `Đạt ${n} điểm ở màn trùm tuần`, season: name => `Chơi một ván dịp ${name}`, seasonOver: name => `Quay lại dịp ${name} tới`
@@ -1547,7 +1552,12 @@ function seasonOf(day) {
   return '';
 }
 let SEASON = seasonOf(TODAY);
-try { const q = new URLSearchParams(location.search).get('season'); if (q != null) SEASON = SEASONS.includes(q) ? q : ''; } catch (e) {}
+// ?season= nhận cả chữ hoa, có dấu, tên tiếng Việt: Halloween, Noel, Giáng Sinh, Tết, Trung Thu, Lễ Tạ Ơn...
+const SEASON_ALIAS = { christmas: 'xmas', noel: 'xmas', giangsinh: 'xmas', namoi: 'newyear', lunarnewyear: 'tet', valentines: 'valentine', midautumn: 'trungthu', letaon: 'thanksgiving' };
+try {
+  const q = new URLSearchParams(location.search).get('season');
+  if (q != null) { const k = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z]/g, ''); const v = SEASON_ALIAS[k] || k; SEASON = SEASONS.includes(v) ? v : ''; }
+} catch (e) {}
 const STINT = { xmas: 'rgba(20,150,110,0.13)', newyear: 'rgba(255,180,60,0.08)', tet: 'rgba(210,25,25,0.2)', valentine: 'rgba(255,70,150,0.14)', trungthu: 'rgba(255,140,30,0.12)', halloween: 'rgba(130,40,190,0.16)', thanksgiving: 'rgba(200,100,20,0.14)' };
 function applySeason() { if (SEASON) document.body.dataset.season = SEASON; else delete document.body.dataset.season; }
 
@@ -1597,7 +1607,16 @@ const reqText = sk => {
   return t('req')[k](n);
 };
 let curSkin = SKINS[0];
-function loadSkin() { const st = getStats(), sk = SKINS.find(x => x.id === store.get('qd-skin', 'classic')); curSkin = sk && isUnlocked(sk, st) ? sk : SKINS[0]; }
+// Trong mùa lễ, sao chổi tự dùng skin của mùa đó (không cần chọn). Người chơi vẫn đổi được sang skin khác;
+// lựa chọn đó chỉ giữ trong mùa lễ hiện tại, mùa sau lại tự dùng skin mới.
+const seasonSkin = () => SEASON ? SKINS.find(x => x.req && x.req[0] === 'season' && x.req[1] === SEASON) : null;
+const canUse = (sk, st) => isUnlocked(sk, st) || sk === seasonSkin();
+function loadSkin() {
+  const st = getStats(), ss = seasonSkin();
+  if (ss && store.get('qd-skin-season-pick', '') !== SEASON) { curSkin = ss; return; }
+  const sk = SKINS.find(x => x.id === store.get('qd-skin', 'classic'));
+  curSkin = sk && canUse(sk, st) ? sk : SKINS[0];
+}
 // Ghi thành tích sau mỗi ván và báo skin mới mở khoá
 function recordRun(g) {
   const st = getStats();
@@ -1627,7 +1646,7 @@ function renderSkins() {
   const st = getStats(), grid = $('sk-grid');
   grid.textContent = '';
   for (const sk of SKINS) {
-    const ok = isUnlocked(sk, st), on = curSkin.id === sk.id;
+    const ok = canUse(sk, st), on = curSkin.id === sk.id;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'skin';
     b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.disabled = !ok;
     const pv = document.createElement('span'); pv.className = 'pv';
@@ -1640,7 +1659,7 @@ function renderSkins() {
     pv.append(tr, dot);
     const nm = document.createElement('strong'); nm.textContent = sk.name[lang] || sk.name.en;
     const sub = document.createElement('small');
-    sub.textContent = on ? t('skinOn') : ok ? t('skinUse') : reqText(sk);
+    sub.textContent = on ? (sk === seasonSkin() ? t('skinOnSeason') : t('skinOn')) : ok ? t('skinUse') : reqText(sk);
     b.append(pv, nm, sub);
     if (!ok && sk.req[0] !== 'season') {
       const [a, n] = progressOf(sk, st), bar = document.createElement('span'); bar.className = 'bar';
@@ -1648,7 +1667,12 @@ function renderSkins() {
       const num = document.createElement('small'); num.textContent = `${a}/${n}`;
       b.append(bar, num);
     }
-    if (ok) b.addEventListener('click', () => { curSkin = sk; store.set('qd-skin', sk.id); renderSkins(); });
+    if (ok) b.addEventListener('click', () => {
+      curSkin = sk;
+      if (sk === seasonSkin()) store.set('qd-skin-season-pick', '');          // quay lại skin mùa lễ
+      else { store.set('qd-skin', sk.id); if (SEASON) store.set('qd-skin-season-pick', SEASON); }
+      renderSkins();
+    });
     grid.append(b);
   }
 }
@@ -1761,7 +1785,7 @@ function onGameOver(g) {
     saveDaily(d); best = d.best;
   } else if (mode === 'boss') {
     const b = getBoss(); b.runs++;
-    if (g.score > b.best) { isNew = b.best > 0; b.best = g.score; }
+    if (g.score > b.best || b.bestPlanets == null) { isNew = g.score > b.best && b.best > 0; b.best = Math.max(b.best, g.score); b.bestPlanets = g.maxIdx; b.bestStreak = g.bestStreak; }
     store.set('qd-boss', b); best = b.best;
   } else if (mode === 'free') {
     const fb = store.get('qd-best', 0);
@@ -1891,22 +1915,31 @@ function submitBest(g) {
   return rpc('submit_score', { p_day: TODAY, p_player: playerId(), p_name: getName(), p_score: score, p_planets: planets, p_streak: streak })
     .then(b => { if (b && b.me) lastRank = { rank: Number(b.me.rank), total: Number(b.total) }; return b; });
 }
+// Màn trùm tuần: gửi điểm cao nhất tuần này của máy này
+function submitBossBest(g) {
+  const b = getBoss();
+  const useRun = g && (b.bestPlanets == null || g.score >= b.best);
+  const score = useRun ? g.score : b.best, planets = useRun ? g.maxIdx : b.bestPlanets, streak = useRun ? g.bestStreak : (b.bestStreak || 0);
+  return rpc('submit_boss_score', { p_week: WEEK, p_player: playerId(), p_name: getName(), p_score: score, p_planets: planets, p_streak: streak });
+}
+const bossName = () => SEASON ? t('bossSeason')[SEASON] : t('boss');
 function showRankBox(g) {
   const box = $('o-rankbox'), form = $('o-nameform');
-  if (!LB_ON || mode !== 'daily') { box.hidden = true; return; }
+  if (!LB_ON || (mode !== 'daily' && mode !== 'boss')) { box.hidden = true; return; }
   box.hidden = false;
-  if (!getName()) { form.hidden = false; $('o-rules').hidden = false; $('o-rankmsg').textContent = t('lbNeedName'); return; }
+  if (!getName()) { form.hidden = false; $('o-rules').hidden = false; $('o-rankmsg').textContent = mode === 'boss' ? t('lbNeedNameBoss') : t('lbNeedName'); return; }
   form.hidden = true; $('o-rules').hidden = true;
   sendRun(g);
 }
 function sendRun(g) {
   const msg = $('o-rankmsg');
   msg.textContent = t('lbSending');
-  submitBest(g).then(b => {
+  const boss = mode === 'boss';
+  (boss ? submitBossBest(g) : submitBest(g)).then(b => {
     if (game !== g) return;                     // người chơi đã sang ván khác
     if (!b || !b.me) { msg.textContent = t('lbSent'); return; }
     g.rank = Number(b.me.rank); g.rankTotal = Number(b.total);
-    msg.innerHTML = t('lbRank', g.rank, g.rankTotal) + (Number(b.me.score) > g.score ? t('lbYourBest', Number(b.me.score)) : '');
+    msg.innerHTML = t(boss ? 'lbRankBoss' : 'lbRank', g.rank, g.rankTotal) + (Number(b.me.score) > g.score ? t('lbYourBest', Number(b.me.score)) : '');
   }).catch(err => {
     if (game !== g) return;
     if (err && err.code === 'QD001') {          // tên không được phép: bỏ tên đó, cho nhập lại
@@ -1957,16 +1990,17 @@ function closeSheet() { sheetRow = null; $('bd-sheet').hidden = true; }
 function blockKey(key) { const b = getBlocked(); if (!b.includes(key)) { b.push(key); store.set('qd-blocked', b.slice(-200)); } }
 function loadBoard() {
   const req = ++boardReq, rows = $('bd-rows'), st = $('bd-state'), me = $('bd-me'), sub = $('bd-sub');
-  const head = boardTab === 'today' ? t('bdToday', dayNo(TODAY), fmtDate(TODAY)) : boardTab === 'yday' ? t('bdYday', fmtDate(ydayOf())) : t('bdAll');
+  const head = boardTab === 'today' ? t('bdToday', dayNo(TODAY), fmtDate(TODAY)) : boardTab === 'yday' ? t('bdYday', fmtDate(ydayOf())) : boardTab === 'boss' ? t('bdBoss', bossName(), WEEK) : t('bdAll');
   rows.textContent = ''; me.hidden = true; st.hidden = false; st.textContent = t('loading'); sub.textContent = head;
   $('bd-hidden').hidden = true; closeSheet();
   const p = boardTab === 'all' ? rpc('hall_of_fame', { p_player: playerId(), p_limit: 20 })
+    : boardTab === 'boss' ? rpc('boss_leaderboard', { p_week: WEEK, p_player: playerId(), p_limit: 20 })
     : rpc('leaderboard', { p_day: boardTab === 'today' ? TODAY : ydayOf(), p_player: playerId(), p_limit: 20 });
   p.then(b => {
     if (req !== boardReq) return;
     const top = (b && b.top) || [];
     if (boardTab === 'today' && b && b.me) { lastRank = { rank: Number(b.me.rank), total: Number(b.total) }; menuRank(); }
-    if (!top.length) { st.textContent = boardTab === 'today' ? t('bdEmptyToday') : t('bdEmpty'); return; }
+    if (!top.length) { st.textContent = boardTab === 'today' ? t('bdEmptyToday') : boardTab === 'boss' ? t('bdEmptyBoss', bossName()) : t('bdEmpty'); return; }
     st.hidden = true;
     sub.textContent = head + t('bdPlayers', Number(b.total));
     const blocked = getBlocked(), shown = top.filter(r => r.me || !blocked.includes(r.key)), nHidden = top.length - shown.length;
@@ -1990,7 +2024,7 @@ function saveName(input) {
 if (LB_ON) {
   $('b-board').hidden = false;
   $('b-board').addEventListener('click', () => openBoard('today'));
-  $('b-board2').addEventListener('click', () => openBoard('today'));
+  $('b-board2').addEventListener('click', () => openBoard(mode === 'boss' ? 'boss' : 'today'));
   $('b-board-close').addEventListener('click', closeBoard);
   $('board').addEventListener('click', e => { if (e.target === $('board')) closeBoard(); });
   for (const b of document.querySelectorAll('#board [role=tab]')) b.addEventListener('click', () => setTab(b.dataset.tab));
@@ -2010,7 +2044,9 @@ if (LB_ON) {
     const before = getName();
     if (!saveName($('rename-input'))) return;
     $('bd-nameform').hidden = true; boardFoot();
-    const d = getDaily();
+    const d = getDaily(), bs = getBoss();
+    // đã có điểm màn trùm tuần này thì gửi lại để tên mới hiện trên bảng màn trùm
+    if (bs.bestPlanets != null) submitBossBest(null).then(() => { if (boardOpen && boardTab === 'boss') loadBoard(); }).catch(() => {});
     // đã có điểm hôm nay thì gửi lại để tên mới hiện trên bảng
     if (d.runs.length && d.bestPlanets != null) submitBest(null).then(() => { if (boardOpen) loadBoard(); if (state === 'over' && game && mode === 'daily') showRankBox(game); }).catch(err => {
       if (err && err.code === 'QD001') { store.set('qd-name', before); boardFoot(); $('bd-nameform').hidden = false; toast(t('nameBad')); }
@@ -2162,7 +2198,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__qd = {
   get cfg() { return CFG; }, setCfg(o) { Object.assign(CFG, o); }, ads: ADS,
-  get season() { return SEASON; }, seasonOf, setSeason(x) { SEASON = x || ''; applySeason(); refreshMenu(); }, stats: getStats, skins: SKINS, get skin() { return curSkin.id; },
+  get season() { return SEASON; }, seasonOf, setSeason(x) { SEASON = x || ''; applySeason(); loadSkin(); refreshMenu(); }, stats: getStats, skins: SKINS, get skin() { return curSkin.id; },
   // chơi thử một bản đồ cụ thể ở chế độ tự do (chỉ để kiểm thử)
   playSeed(seed, o = {}) { startRun('free'); game = newRun(seed, Object.assign({ v2: true }, o)); },
   setStats(o) { store.set('qd-stats', Object.assign(getStats(), o)); checkUnlocks(getStats(), true); }, newRun, week: WEEK, bossSeed,
