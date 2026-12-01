@@ -205,6 +205,19 @@ body[data-season=tet] .logo{color:#fff1c2;text-shadow:0 0 34px rgba(255,60,40,.6
 body[data-season=tet] .logo .l2{color:#ffd34d;text-shadow:0 0 34px rgba(255,211,77,.7),0 4px 0 rgba(0,0,0,.25)}
 body[data-season=tet] .season{background:linear-gradient(135deg,rgba(214,32,32,.45),rgba(255,180,40,.25));border-color:rgba(255,211,77,.7);font-weight:600;font-size:14px}
 body[data-season=tet] .eyebrow{color:#ffd34d}
+body[data-season=valentine] .logo .l2{color:#ff6fa8;text-shadow:0 0 34px rgba(255,79,154,.7),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=valentine] .season{background:linear-gradient(135deg,rgba(255,79,154,.3),rgba(255,179,209,.15));border-color:rgba(255,150,200,.65);font-weight:600;font-size:14px}
+body[data-season=valentine] .eyebrow{color:#ffb3d1}
+body[data-season=trungthu] .logo .l2{color:#ffb347;text-shadow:0 0 34px rgba(255,150,40,.7),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=trungthu] .season{background:linear-gradient(135deg,rgba(214,31,31,.32),rgba(255,180,60,.22));border-color:rgba(255,190,90,.7);font-weight:600;font-size:14px}
+body[data-season=trungthu] .eyebrow{color:#ffd27a}
+body[data-season=halloween] .logo{text-shadow:0 0 34px rgba(170,90,255,.6),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=halloween] .logo .l2{color:#ff8a1f;text-shadow:0 0 34px rgba(255,120,20,.7),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=halloween] .season{background:linear-gradient(135deg,rgba(120,40,190,.38),rgba(255,120,20,.22));border-color:rgba(255,140,40,.6);font-weight:600;font-size:14px}
+body[data-season=halloween] .eyebrow{color:#ffa94d}
+body[data-season=thanksgiving] .logo .l2{color:#ff9a3c;text-shadow:0 0 34px rgba(255,140,30,.6),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=thanksgiving] .season{background:linear-gradient(135deg,rgba(160,70,20,.38),rgba(255,176,46,.2));border-color:rgba(255,170,70,.6);font-weight:600;font-size:14px}
+body[data-season=thanksgiving] .eyebrow{color:#ffc069}
 
 #toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:var(--ink);color:var(--on-sun);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;transition:all .25s;max-width:calc(100% - 32px);text-align:center;box-sizing:border-box}
@@ -448,12 +461,12 @@ const I18N = {
     hiddenOne: 'Player hidden on this device', hiddenCount: n => `${n} hidden on this device. `, showAll: 'Show all',
     nameRules: 'By submitting a name you agree to the rules: names are public, and offensive names are not tolerated and get removed.', rulesLink: 'Read the rules', nameBad: 'That name is not allowed. Please choose another.',
     nameShort: 'Name needs at least 2 characters', nameSaved: 'Name saved', nameSavedNoSync: "Name saved, but the ranking hasn't updated yet",
-    boss: 'Weekly boss', bossSeason: { xmas: 'Christmas map', newyear: 'New Year map', tet: 'Tết map' },
+    boss: 'Weekly boss', bossSeason: { xmas: 'Christmas map', newyear: 'New Year map', tet: 'Tết map', valentine: 'Valentine map', trungthu: 'Mid-Autumn map', halloween: 'Halloween map', thanksgiving: 'Thanksgiving map' },
     bossSub: (best, s) => (best ? `best ${best} · ` : 'harder map, same for everyone · ') + `new map in ${s}`, days: n => `${n} ${n === 1 ? 'day' : 'days'}`,
     hudBoss: n => `Boss · week ${n}`, overBoss: n => `Weekly boss · week ${n}`, shHeadBoss: (n, s) => `🌠 ORBIT HOP · Boss week ${n} — ${s} pts`,
     labelBinary: 'SPEED SHIFT', labelPulse: 'PULSING PULL',
-    seasonName: { xmas: 'Christmas', newyear: 'New Year', tet: 'Lunar New Year' },
-    seasonMsg: { xmas: '🎄 Merry Christmas! Play one run to unlock the Christmas Star skin.', newyear: '🎆 Happy New Year! Play one run to unlock the Firework skin.', tet: '🧧 Happy Lunar New Year! Play one run to unlock the Lucky Red skin.' },
+    seasonName: { xmas: 'Christmas', newyear: 'New Year', tet: 'Lunar New Year', valentine: "Valentine's Day", trungthu: 'Mid-Autumn', halloween: 'Halloween', thanksgiving: 'Thanksgiving' },
+    seasonMsg: { xmas: '🎄 Merry Christmas! Play one run to unlock the Christmas Star skin.', newyear: '🎆 Happy New Year! Play one run to unlock the Firework skin.', tet: '🧧 Happy Lunar New Year! Play one run to unlock the Lucky Blossom skin.', valentine: "💘 Happy Valentine's Day! Play one run to unlock the Sweetheart skin.", trungthu: '🏮 Happy Mid-Autumn Festival! Play one run to unlock the Star Lantern skin.', halloween: '🎃 Happy Halloween! Play one run to unlock the Pumpkin skin.', thanksgiving: '🍂 Happy Thanksgiving! Play one run to unlock the Autumn Leaf skin.' },
     skins: 'Comet skins', skinsTitle: 'Comet skins', closeSkins: 'Close skins', skinsSub: 'Unlock new looks by playing. They change how your comet looks, not how it flies.',
     skinOn: 'Equipped', skinUse: 'Tap to use', skinNew: n => `New skin unlocked: ${n}! Open Comet skins to use it.`,
     req: {
@@ -521,12 +534,12 @@ const I18N = {
     hiddenOne: 'Đã ẩn người chơi này trên máy bạn', hiddenCount: n => `Đang ẩn ${n} người trên máy này. `, showAll: 'Hiện lại',
     nameRules: 'Gửi tên là bạn đồng ý với quy định: tên hiện công khai, tên phản cảm không được chấp nhận và sẽ bị gỡ.', rulesLink: 'Đọc quy định', nameBad: 'Tên này không được phép. Hãy chọn tên khác.',
     nameShort: 'Tên cần ít nhất 2 ký tự', nameSaved: 'Đã lưu tên', nameSavedNoSync: 'Đã lưu tên, nhưng chưa cập nhật được lên bảng',
-    boss: 'Màn trùm tuần', bossSeason: { xmas: 'Màn Giáng Sinh', newyear: 'Màn Năm Mới', tet: 'Màn Tết' },
+    boss: 'Màn trùm tuần', bossSeason: { xmas: 'Màn Giáng Sinh', newyear: 'Màn Năm Mới', tet: 'Màn Tết', valentine: 'Màn Valentine', trungthu: 'Màn Trung Thu', halloween: 'Màn Halloween', thanksgiving: 'Màn Lễ Tạ Ơn' },
     bossSub: (best, s) => (best ? `kỷ lục ${best} · ` : 'khó hơn, ai cũng chung một màn · ') + `màn mới sau ${s}`, days: n => `${n} ngày`,
     hudBoss: n => `Trùm · tuần ${n}`, overBoss: n => `Màn trùm · tuần ${n}`, shHeadBoss: (n, s) => `🌠 QUỸ ĐẠO · Màn trùm tuần ${n} — ${s} điểm`,
     labelBinary: 'ĐỔI TỐC', labelPulse: 'VÙNG HÚT CO GIÃN',
-    seasonName: { xmas: 'Giáng Sinh', newyear: 'Năm Mới', tet: 'Tết' },
-    seasonMsg: { xmas: '🎄 Giáng Sinh vui vẻ! Chơi một ván để mở skin Sao Giáng Sinh.', newyear: '🎆 Chúc mừng năm mới! Chơi một ván để mở skin Pháo Hoa.', tet: '🧧 Chúc mừng năm mới! Chơi một ván để mở skin Lì Xì.' },
+    seasonName: { xmas: 'Giáng Sinh', newyear: 'Năm Mới', tet: 'Tết', valentine: 'Valentine', trungthu: 'Trung Thu', halloween: 'Halloween', thanksgiving: 'Lễ Tạ Ơn' },
+    seasonMsg: { xmas: '🎄 Giáng Sinh vui vẻ! Chơi một ván để mở skin Sao Giáng Sinh.', newyear: '🎆 Chúc mừng năm mới! Chơi một ván để mở skin Pháo Hoa.', tet: '🧧 Chúc mừng năm mới! Chơi một ván để mở skin Hoa Mai.', valentine: '💘 Valentine ngọt ngào! Chơi một ván để mở skin Trái Tim.', trungthu: '🏮 Trung Thu vui vẻ! Chơi một ván để mở skin Đèn Ông Sao.', halloween: '🎃 Halloween vui vẻ! Chơi một ván để mở skin Bí Ngô.', thanksgiving: '🍂 Mừng Lễ Tạ Ơn! Chơi một ván để mở skin Lá Thu.' },
     skins: 'Skin sao chổi', skinsTitle: 'Skin sao chổi', closeSkins: 'Đóng skin', skinsSub: 'Chơi để mở khoá skin mới. Skin chỉ đổi vẻ ngoài, không đổi cách bay.',
     skinOn: 'Đang dùng', skinUse: 'Chạm để dùng', skinNew: n => `Mở khoá skin mới: ${n}! Vào Skin sao chổi để dùng.`,
     req: {
@@ -991,6 +1004,109 @@ function blossom(x, y, rr, rot, a) {
   ctx.globalAlpha = 1;
 }
 // layer 'back': sau thế giới game; 'front': trước thế giới game (vẽ trong toạ độ màn hình)
+function heartPath(x, y, s) {
+  ctx.beginPath(); ctx.moveTo(x, y + s * 0.9);
+  ctx.bezierCurveTo(x - s * 1.5, y - s * 0.1, x - s * 0.6, y - s * 1.2, x, y - s * 0.4);
+  ctx.bezierCurveTo(x + s * 0.6, y - s * 1.2, x + s * 1.5, y - s * 0.1, x, y + s * 0.9); ctx.closePath();
+}
+function leaf(x, y, s, rot, col, a) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(0, -s);
+  ctx.bezierCurveTo(s * 0.95, -s * 0.55, s * 0.7, s * 0.55, 0, s);
+  ctx.bezierCurveTo(-s * 0.7, s * 0.55, -s * 0.95, -s * 0.55, 0, -s);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(90,35,10,0.6)'; ctx.lineWidth = Math.max(0.8, s * 0.09); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, s * 1.35); ctx.lineTo(0, -s * 0.7);
+  for (const k of [-0.3, 0.1, 0.45]) { ctx.moveTo(0, k * s); ctx.lineTo(s * 0.42, (k - 0.3) * s); ctx.moveTo(0, k * s); ctx.lineTo(-s * 0.42, (k - 0.3) * s); }
+  ctx.stroke();
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function bat(x, y, w, fl, a) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = a;
+  const up = fl * w * 0.5;
+  ctx.fillStyle = '#120a1f'; ctx.strokeStyle = 'rgba(210,160,255,0.45)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, -w * 0.1);
+  for (const sd of [-1, 1]) {
+    ctx.moveTo(0, -w * 0.1);
+    ctx.quadraticCurveTo(sd * w * 0.5, -up - w * 0.3, sd * w, -up);
+    ctx.quadraticCurveTo(sd * w * 0.8, -up * 0.4 + w * 0.05, sd * w * 0.62, w * 0.08);
+    ctx.quadraticCurveTo(sd * w * 0.45, -w * 0.05, sd * w * 0.3, w * 0.12);
+    ctx.quadraticCurveTo(sd * w * 0.15, 0, 0, w * 0.18);
+  }
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, w * 0.12, w * 0.2, 0, 0, TAU); ctx.fill();
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// trăng tròn (Trung Thu: vàng; Halloween: cam)
+function bigMoon(col0, col1, halo) {
+  const narrow = cssW < 500, r = Math.min(cssW, cssH) * (narrow ? 0.1 : 0.13), x = cssW * (narrow ? 0.86 : 0.78), y = cssH * (narrow ? 0.17 : 0.2);
+  const h = ctx.createRadialGradient(x, y, r * 0.9, x, y, r * 2.6); h.addColorStop(0, halo); h.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, TAU); ctx.fill();
+  const b = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); b.addColorStop(0, col0); b.addColorStop(1, col1);
+  ctx.fillStyle = b; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(120,70,20,0.16)';
+  for (const [dx, dy, rr] of [[-0.3, -0.1, 0.22], [0.2, 0.25, 0.16], [0.25, -0.3, 0.12], [-0.1, 0.4, 0.1]]) { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, rr * r, 0, TAU); ctx.fill(); }
+}
+// đồ treo trên đầu màn hình: đèn lồng Tết, đèn ông sao Trung Thu, bí ngô Halloween
+function hangItem(kind, cy, tm, i) {
+  if (kind === 'star') {
+    const gl = ctx.createRadialGradient(0, cy, 4, 0, cy, 55); gl.addColorStop(0, 'rgba(255,200,60,0.5)'); gl.addColorStop(1, 'rgba(255,200,60,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, cy, 55, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(0, cy); ctx.rotate(Math.sin(tm * 0.8 + i) * 0.15);
+    const body = ctx.createRadialGradient(-4, -4, 2, 0, 0, 26); body.addColorStop(0, '#ffe08a'); body.addColorStop(0.55, '#ff4a2e'); body.addColorStop(1, '#a3120f');
+    ctx.fillStyle = body; ctx.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 10 : 25; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 1.3;
+    for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(k * 1.5, cy + 22); ctx.lineTo(k * 2 + Math.sin(tm * 2 + i) * 2, cy + 40); ctx.stroke(); }
+  } else if (kind === 'pumpkin') {
+    const gl = ctx.createRadialGradient(0, cy, 4, 0, cy, 55); gl.addColorStop(0, 'rgba(255,130,30,0.45)'); gl.addColorStop(1, 'rgba(255,130,30,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, cy, 55, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#3f7a2a'; ctx.fillRect(-3, cy - 24, 6, 9);
+    for (const [dx, w] of [[-12, 14], [12, 14], [0, 16]]) {
+      const b = ctx.createRadialGradient(dx - 4, cy - 6, 2, dx, cy, 22); b.addColorStop(0, '#ffb04d'); b.addColorStop(1, '#c2470a');
+      ctx.fillStyle = b; ctx.beginPath(); ctx.ellipse(dx, cy, w, 19, 0, 0, TAU); ctx.fill();
+    }
+    const flick = 0.75 + 0.25 * Math.sin(tm * 9 + i * 3);
+    ctx.fillStyle = `rgba(255,230,120,${flick})`;
+    ctx.beginPath(); ctx.moveTo(-11, cy - 5); ctx.lineTo(-5, cy - 5); ctx.lineTo(-8, cy - 11); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(11, cy - 5); ctx.lineTo(5, cy - 5); ctx.lineTo(8, cy - 11); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-12, cy + 4); ctx.lineTo(-6, cy + 8); ctx.lineTo(-2, cy + 4); ctx.lineTo(2, cy + 8); ctx.lineTo(6, cy + 4); ctx.lineTo(12, cy + 4); ctx.lineTo(6, cy + 11); ctx.lineTo(-6, cy + 11); ctx.closePath(); ctx.fill();
+  }
+}
+function hangers(kind, tm, top, below) {
+  const xs = cssW < 500 ? [0.08, 0.92] : [0.08, 0.24, 0.76, 0.92];
+  xs.forEach((fx, i) => {
+    const len = cssW < 500 ? below - top + 4 : 26 + (i % 2) * 22, ang = Math.sin(tm * 1.3 + i * 1.7) * 0.07, sz = cssW < 500 ? 0.85 : 1;
+    ctx.save(); ctx.translate(fx * cssW, top); ctx.rotate(ang); ctx.scale(sz, sz);
+    ctx.strokeStyle = kind === 'pumpkin' ? 'rgba(200,200,220,0.5)' : 'rgba(255,211,77,0.8)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -top); ctx.lineTo(0, len); ctx.stroke();
+    hangItem(kind, len + 24, tm, i);
+    ctx.restore();
+  });
+}
+function heartString(tm, top) {
+  const swags = Math.max(2, Math.round(cssW / 260)), sw = cssW / swags, sag = 24;
+  ctx.strokeStyle = 'rgba(255,200,225,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i <= swags * 24; i++) { const x = i * sw / 24, u = (x % sw) / sw, y = top + sag * 4 * u * (1 - u); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  for (let k = 0; k < swags * 6; k++) {
+    const x = (k + 0.5) * sw / 6, u = (x % sw) / sw, y = top + sag * 4 * u * (1 - u) + 9, pu = 1 + 0.12 * Math.sin(tm * 4 + k);
+    ctx.fillStyle = k % 2 ? '#ff4f9a' : '#ffb3d1'; heartPath(x, y, 7 * pu); ctx.fill();
+  }
+}
+const LEAF_COL = ['#e8590c', '#d9480f', '#f59f00', '#c2410c', '#ffb02e'];
+function leafString(tm, top) {
+  const swags = Math.max(2, Math.round(cssW / 260)), sw = cssW / swags, sag = 24;
+  ctx.strokeStyle = 'rgba(160,110,60,0.8)'; ctx.lineWidth = 1.6; ctx.beginPath();
+  for (let i = 0; i <= swags * 24; i++) { const x = i * sw / 24, u = (x % sw) / sw, y = top + sag * 4 * u * (1 - u); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  for (let k = 0; k < swags * 7; k++) {
+    const x = (k + 0.5) * sw / 7, u = (x % sw) / sw, y = top + sag * 4 * u * (1 - u) + 11;
+    leaf(x, y, 9, Math.PI + Math.sin(tm * 1.5 + k) * 0.25, LEAF_COL[k % 5], 1);
+  }
+}
 // vùng an toàn phía trên (tai thỏ / Dynamic Island) và đáy nút EN/VI, đo từ chính nút đó
 function topInsets() {
   const el = document.querySelector('.lang'), r = el && el.getBoundingClientRect();
@@ -1016,6 +1132,29 @@ function drawSeason(now, layer) {
     } else if (SEASON === 'tet') {
       if (!reduceMotion) fireworks(now, 1.1, 26);
       for (let i = 20; i < 60; i++) { const f = FLAKES[i], [x, y] = fall(f, tm, 30, 22); blossom(x, y, 3 + f.s * 3, tm * f.v + f.ph, 0.85); }
+    } else if (SEASON === 'valentine') {
+      for (let i = 20; i < 70; i++) {   // tim bay lên
+        const f = FLAKES[i], [x, yy] = fall(f, tm, 34, 20), y = cssH - yy;
+        ctx.globalAlpha = 0.45 + f.s * 0.45; ctx.fillStyle = i % 3 ? '#ff4f9a' : '#ffb3d1'; heartPath(x, y, 3 + f.s * 4); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (SEASON === 'trungthu') {
+      bigMoon('#fff7d6', '#ffd27a', 'rgba(255,214,120,0.35)');
+      for (let i = 20; i < 44; i++) {   // đèn trời bay lên
+        const f = FLAKES[i], [x, yy] = fall(f, tm, 22, 16), y = cssH - yy, w = 4 + f.s * 5;
+        const gl = ctx.createRadialGradient(x, y, 1, x, y, w * 3); gl.addColorStop(0, 'rgba(255,170,60,0.55)'); gl.addColorStop(1, 'rgba(255,170,60,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, w * 3, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.moveTo(x - w * 0.7, y - w); ctx.lineTo(x + w * 0.7, y - w); ctx.lineTo(x + w * 0.5, y + w); ctx.lineTo(x - w * 0.5, y + w); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff1b8'; ctx.fillRect(x - w * 0.25, y + w * 0.4, w * 0.5, w * 0.5);
+      }
+    } else if (SEASON === 'halloween') {
+      bigMoon('#ffe2a8', '#ff9a3c', 'rgba(255,140,40,0.32)');
+      for (let i = 0; i < 9; i++) {   // dơi bay ngang
+        const f = FLAKES[i + 40], sp = 30 + f.v * 50, x = ((f.x * (cssW + 120) + tm * sp) % (cssW + 120)) - 60, y = cssH * (0.08 + f.y * 0.5) + Math.sin(tm * 2 + f.ph) * 14;
+        bat(x, y, 12 + f.s * 12, Math.sin(tm * 11 + f.ph), 0.9);
+      }
+    } else if (SEASON === 'thanksgiving') {
+      for (let i = 20; i < 80; i++) { const f = FLAKES[i], [x, y] = fall(f, tm, 36, 26); leaf(x, y, 5 + f.s * 6, tm * f.v * 1.5 + f.ph, LEAF_COL[i % 5], 0.85); }
     }
     return;
   }
@@ -1026,6 +1165,17 @@ function drawSeason(now, layer) {
   } else if (SEASON === 'tet') {
     for (let i = 0; i < 12; i++) { const f = FLAKES[i], [x, y] = fall(f, tm, 45, 30); blossom(x, y, 6 + f.s * 4, tm * f.v + f.ph, playing ? 0.5 : 0.95); }
     if (!playing) { const ti = topInsets(); lanterns(tm, ti.safe, ti.below); }
+  } else if (SEASON === 'valentine') {
+    for (let i = 0; i < 10; i++) { const f = FLAKES[i], [x, yy] = fall(f, tm, 40, 30), y = cssH - yy; ctx.globalAlpha = playing ? 0.45 : 0.9; ctx.fillStyle = '#ff6fa8'; heartPath(x, y, 8 + f.s * 6); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if (!playing) heartString(tm, topInsets().safe + 4);
+  } else if (SEASON === 'trungthu') {
+    if (!playing) { const ti = topInsets(); hangers('star', tm, ti.safe, ti.below); }
+  } else if (SEASON === 'halloween') {
+    if (!playing) { const ti = topInsets(); hangers('pumpkin', tm, ti.safe, ti.below); }
+  } else if (SEASON === 'thanksgiving') {
+    for (let i = 0; i < 12; i++) { const f = FLAKES[i], [x, y] = fall(f, tm, 50, 40); leaf(x, y, 11 + f.s * 7, tm * f.v * 1.2 + f.ph, LEAF_COL[i % 5], playing ? 0.45 : 0.95); }
+    if (!playing) leafString(tm, topInsets().safe + 4);
   }
 }
 
@@ -1170,9 +1320,10 @@ function draw(g) {
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(c.x, c.y, 20, 0, TAU); ctx.fill();
     ctx.fillStyle = g.streak >= 3 ? (curSkin.id === 'gold' ? '#ffffff' : '#ffd66b') : curSkin.core;
     ctx.beginPath();
-    if (curSkin.shape === 'star') { for (let k = 0; k < 10; k++) { const a = now * 2 + k * Math.PI / 5, rr = k % 2 ? 3.4 : 8; ctx.lineTo(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr); } ctx.closePath(); }
-    else ctx.arc(c.x, c.y, 5, 0, TAU);
-    ctx.fill();
+    if (curSkin.shape === 'star') { for (let k = 0; k < 10; k++) { const a = now * 2 + k * Math.PI / 5, rr = k % 2 ? 3.4 : 8; ctx.lineTo(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
+    else if (curSkin.shape === 'heart') { heartPath(c.x, c.y, 6); ctx.fill(); }
+    else if (curSkin.shape === 'flower') { for (let k = 0; k < 5; k++) { const a = now * 1.5 + k * TAU / 5; ctx.beginPath(); ctx.arc(c.x + Math.cos(a) * 4, c.y + Math.sin(a) * 4, 3.6, 0, TAU); ctx.fill(); } ctx.fillStyle = '#e8590c'; ctx.beginPath(); ctx.arc(c.x, c.y, 2.4, 0, TAU); ctx.fill(); }
+    else { ctx.arc(c.x, c.y, 5, 0, TAU); ctx.fill(); }
   }
 
   // particles
@@ -1409,16 +1560,24 @@ function resize() {
 /* ---------- mùa lễ, màn trùm tuần, skin ---------- */
 // Mùa lễ chỉ đổi phần trang trí (tuyết, pháo hoa, hoa mai), không đổi bản đồ. Thử trước bằng ?season=xmas|newyear|tet
 const TET = { 2027: [20270201, 20270212], 2028: [20280121, 20280201], 2029: [20290208, 20290219] };
+const TRUNGTHU = { 2026: 20260925, 2027: 20270915, 2028: 20281003, 2029: 20290922, 2030: 20300912 };   // rằm tháng Tám âm lịch
+const SEASONS = ['xmas', 'newyear', 'tet', 'valentine', 'trungthu', 'halloween', 'thanksgiving'];
 function seasonOf(day) {
   const m = day % 10000, tt = TET[Math.floor(day / 10000)];
   if (m >= 1215 && m <= 1226) return 'xmas';
   if (m >= 1230 || m <= 102) return 'newyear';
   if (tt && day >= tt[0] && day <= tt[1]) return 'tet';
+  if (m >= 211 && m <= 215) return 'valentine';
+  const tq = TRUNGTHU[Math.floor(day / 10000)], dq = tq ? dayNo(day) - dayNo(tq) : 99;
+  if (dq >= -7 && dq <= 1) return 'trungthu';          // tuần trước rằm tháng Tám tới hết ngày sau rằm
+  if (m >= 1025 && m <= 1031) return 'halloween';
+  const y = Math.floor(day / 10000), dow = new Date(Date.UTC(y, 10, 1)).getUTCDay(), tg = 1 + (4 - dow + 7) % 7 + 21;   // thứ Năm thứ tư của tháng 11
+  if (Math.floor(m / 100) === 11 && Math.abs(m % 100 - tg) <= 3) return 'thanksgiving';
   return '';
 }
 let SEASON = seasonOf(TODAY);
-try { const q = new URLSearchParams(location.search).get('season'); if (q != null) SEASON = ['xmas', 'newyear', 'tet'].includes(q) ? q : ''; } catch (e) {}
-const STINT = { xmas: 'rgba(20,150,110,0.13)', newyear: 'rgba(255,180,60,0.08)', tet: 'rgba(210,25,25,0.2)' };
+try { const q = new URLSearchParams(location.search).get('season'); if (q != null) SEASON = SEASONS.includes(q) ? q : ''; } catch (e) {}
+const STINT = { xmas: 'rgba(20,150,110,0.13)', newyear: 'rgba(255,180,60,0.08)', tet: 'rgba(210,25,25,0.2)', valentine: 'rgba(255,70,150,0.14)', trungthu: 'rgba(255,140,30,0.12)', halloween: 'rgba(130,40,190,0.16)', thanksgiving: 'rgba(200,100,20,0.14)' };
 function applySeason() { if (SEASON) document.body.dataset.season = SEASON; else delete document.body.dataset.season; }
 
 // Màn trùm tuần: một bản đồ khó hơn cho cả tuần (thứ Hai tới Chủ nhật, giờ Việt Nam), ai cũng chung một màn
@@ -1445,7 +1604,11 @@ const SKINS = [
   { id: 'boss', name: { en: 'Boss Slayer', vi: 'Diệt trùm' }, core: '#ffe0e0', glow: '#ff3d6e', trail: ['#3a0a1e', '#ff3d6e'], req: ['boss', 30] },
   { id: 'xmas', name: { en: 'Christmas Star', vi: 'Sao Giáng Sinh' }, core: '#fff6c8', glow: '#ffd66b', trail: ['#e8303a', '#3fd07a'], shape: 'star', req: ['season', 'xmas'] },
   { id: 'firework', name: { en: 'Firework', vi: 'Pháo Hoa' }, core: '#ffffff', glow: '#ffd66b', trail: 'sparkle', req: ['season', 'newyear'] },
-  { id: 'tet', name: { en: 'Lucky Red', vi: 'Lì Xì' }, core: '#ffe9a8', glow: '#ff3b3b', trail: ['#c4161c', '#ffd34d'], shape: 'star', req: ['season', 'tet'] }
+  { id: 'tet', name: { en: 'Lucky Blossom', vi: 'Hoa Mai' }, core: '#ffd34d', glow: '#ff3b3b', trail: ['#c4161c', '#ffd34d'], shape: 'flower', req: ['season', 'tet'] },
+  { id: 'valentine', name: { en: 'Sweetheart', vi: 'Trái Tim' }, core: '#ffe3ef', glow: '#ff4f9a', trail: ['#ff2d6f', '#ffb3d1'], shape: 'heart', req: ['season', 'valentine'] },
+  { id: 'trungthu', name: { en: 'Star Lantern', vi: 'Đèn Ông Sao' }, core: '#ffe066', glow: '#ff7b2e', trail: ['#d61f1f', '#ffc93d'], shape: 'star', req: ['season', 'trungthu'] },
+  { id: 'halloween', name: { en: 'Pumpkin', vi: 'Bí Ngô' }, core: '#ffcf6b', glow: '#ff7a1a', trail: ['#5b1f8f', '#ff8a1f'], req: ['season', 'halloween'] },
+  { id: 'thanksgiving', name: { en: 'Autumn Leaf', vi: 'Lá Thu' }, core: '#fff0c9', glow: '#ff8c1a', trail: ['#7a2e0b', '#ffb02e'], req: ['season', 'thanksgiving'] }
 ];
 const SPARK = ['#ffd66b', '#ffffff', '#ff8fb1', '#7ef0ff'];
 // [đã có, cần có] của một điều kiện mở khoá
@@ -1501,6 +1664,8 @@ function renderSkins() {
     tr.style.background = sk.trail === 'rainbow' ? 'linear-gradient(90deg,#ff5e7e,#ffd66b,#5effb0,#7ec8ff,#c9b5ff)' : sk.trail === 'sparkle' ? `linear-gradient(90deg,${SPARK.join(',')})` : `linear-gradient(90deg,${hexA(sk.trail[0], 0.15)},${sk.trail[1]})`;
     const dot = document.createElement('b'); dot.style.background = sk.core; dot.style.boxShadow = `0 0 14px 4px ${hexA(sk.glow, 0.7)}`;
     if (sk.shape === 'star') dot.style.clipPath = 'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)';
+    if (sk.shape === 'heart') dot.style.clipPath = 'polygon(50% 100%,8% 55%,0 32%,6% 12%,25% 2%,50% 20%,75% 2%,94% 12%,100% 32%,92% 55%)';
+    if (sk.shape === 'flower') dot.style.clipPath = 'polygon(50% 0,62% 30%,95% 35%,70% 58%,79% 95%,50% 76%,21% 95%,30% 58%,5% 35%,38% 30%)';
     pv.append(tr, dot);
     const nm = document.createElement('strong'); nm.textContent = sk.name[lang] || sk.name.en;
     const sub = document.createElement('small');
@@ -2026,7 +2191,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__qd = {
   get cfg() { return CFG; }, setCfg(o) { Object.assign(CFG, o); }, ads: ADS,
-  get season() { return SEASON; }, setSeason(x) { SEASON = x || ''; applySeason(); refreshMenu(); }, stats: getStats, skins: SKINS, get skin() { return curSkin.id; },
+  get season() { return SEASON; }, seasonOf, setSeason(x) { SEASON = x || ''; applySeason(); refreshMenu(); }, stats: getStats, skins: SKINS, get skin() { return curSkin.id; },
   // chơi thử một bản đồ cụ thể ở chế độ tự do (chỉ để kiểm thử)
   playSeed(seed, o = {}) { startRun('free'); game = newRun(seed, Object.assign({ v2: true }, o)); },
   setStats(o) { store.set('qd-stats', Object.assign(getStats(), o)); checkUnlocks(getStats(), true); }, newRun, week: WEEK, bossSeed,
