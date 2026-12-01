@@ -51,7 +51,7 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
 .card{width:100%;max-width:420px;box-sizing:border-box;padding:22px;border-radius:24px;background:var(--card);border:1px solid var(--line);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 
-.logo-wrap{text-align:center;margin-top:6vh}
+.logo-wrap{text-align:center;margin-top:3vh}
 .lang{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px, env(safe-area-inset-right,0px));display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(18,16,58,.6);border:1px solid var(--line)}
 .lang button{appearance:none;border:0;border-radius:9px;background:none;color:var(--muted);font:800 13px var(--f-display);letter-spacing:.06em;padding:7px 10px 6px;cursor:pointer;min-width:40px}
 .lang button[aria-pressed="true"]{background:var(--comet);color:var(--on-sun)}
@@ -146,6 +146,27 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
 .board-state{margin:0;padding:18px 8px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
 .board-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
 
+/* Màn trùm tuần, mùa lễ, skin */
+.btn.boss{background:linear-gradient(135deg,rgba(155,123,255,.32),rgba(255,143,177,.22));box-shadow:inset 0 0 0 1px rgba(201,181,255,.55)}
+.season{margin:0;font-size:13px;line-height:1.45;text-align:center;padding:9px 12px;border-radius:12px;background:rgba(255,214,107,.1);border:1px solid rgba(255,214,107,.35)}
+.menu-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--flare);margin-left:6px;vertical-align:middle;box-shadow:0 0 8px var(--flare)}
+#skins{background:rgba(8,9,31,.78);z-index:5;justify-content:flex-start}
+#skins>.card{margin-block:auto}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;overflow-y:auto;min-height:0}
+.skin{appearance:none;border:0;cursor:pointer;text-align:center;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line)}
+.skin[aria-pressed="true"]{background:rgba(126,240,255,.14);box-shadow:inset 0 0 0 2px var(--comet)}
+.skin[disabled]{cursor:default}
+.skin:focus-visible{outline:3px solid var(--comet);outline-offset:2px}
+.skin .pv{position:relative;width:76px;height:30px}
+.skin .pv i{position:absolute;left:4px;right:22px;top:12px;height:6px;border-radius:6px}
+.skin .pv b{position:absolute;right:8px;top:6px;width:18px;height:18px;border-radius:50%}
+.skin[disabled] .pv{filter:grayscale(1) brightness(.6)}
+.skin strong{font-family:var(--f-display);font-weight:800;font-size:15px;line-height:1.1}
+.skin small{font-size:11px;line-height:1.3;color:var(--muted)}
+.skin .bar{width:80%;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.skin .bar span{display:block;height:100%;background:var(--sun)}
+
 #toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:var(--ink);color:var(--on-sun);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;transition:all .25s;max-width:calc(100% - 32px);text-align:center;box-sizing:border-box}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -177,7 +198,9 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
   <div class="card">
     <div id="m-challenge" class="challenge" hidden></div>
     <button id="b-challenge" class="btn hot" hidden><span data-i18n="accept">Accept challenge</span></button>
+    <p class="season" id="m-season" hidden></p>
     <button id="b-daily" class="btn primary"><span id="m-daily">Daily challenge</span><small id="m-left">3/3 tries left</small></button>
+    <button id="b-boss" class="btn boss"><span id="m-boss">Weekly boss</span><small id="m-boss-sub"></small></button>
     <div class="row" id="m-row">
       <button id="b-free" class="btn"><span data-i18n="free">Free play</span><small data-i18n="freeSub">random map</small></button>
       <button id="b-board" class="btn" hidden><span data-i18n="board">Ranking</span><small id="m-rank">today's top</small></button>
@@ -188,7 +211,10 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
       <li><b data-i18n="how3t">Hurry</b><span data-i18n="how3">launch before the ring runs out</span></li>
     </ul>
     <p class="best" id="m-best"></p>
-    <button class="link" id="b-mute">Sound: on</button>
+    <div class="menu-links">
+      <button class="link" id="b-skins" type="button"><span data-i18n="skins">Comet skins</span><span class="dot" id="m-skin-dot" hidden></span></button>
+      <button class="link" id="b-mute">Sound: on</button>
+    </div>
     <a class="link" id="m-appstore" href="https://apps.apple.com/app/id6836128556" target="_blank" rel="noopener" data-i18n="getApp" hidden>Get the iPhone app</a>
   </div>
 </div>
@@ -257,6 +283,17 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
       <button class="btn primary small" type="submit" data-i18n="save">Save</button>
     </form>
     <p class="rules"><span data-i18n="nameRules">By submitting a name you agree to the rules: names are public, and offensive names are not tolerated and get removed.</span> <a href="https://vunguyenitcontact.github.io/quy-dao/privacy.html#rules" target="_blank" rel="noopener" data-i18n="rulesLink">Read the rules</a></p>
+  </div>
+</div>
+
+<div id="skins" class="overlay" hidden>
+  <div class="card boardcard" role="dialog" aria-labelledby="sk-title">
+    <div class="board-head">
+      <h2 id="sk-title" data-i18n="skinsTitle">Comet skins</h2>
+      <button class="icon-btn" id="b-skins-close" type="button" data-i18n-aria="closeSkins" aria-label="Close skins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="board-sub" data-i18n="skinsSub">Unlock new looks by playing. They change how your comet looks, not how it flies.</p>
+    <div class="skin-grid" id="sk-grid"></div>
   </div>
 </div>
 
@@ -334,7 +371,8 @@ const I18N = {
       crash: ['Out of time! Watch the countdown ring around the planet.', 'You waited too long and the planet pulled you down.'],
       hot: ['The red dwarf burned you up. The clock runs faster here.', "Too hot! Red dwarfs don't let anyone linger."],
       lost: ['Drifted into the void...', 'Flew right out of the galaxy.', 'Space is big, but not that big.'],
-      near: ['So close! Missed by a hair.', 'Skimmed right past the pull zone!']
+      near: ['So close! Missed by a hair.', 'Skimmed right past the pull zone!'],
+      moon: ['A moon got in the way!', 'Crashed into a moon. Watch where it circles.']
     },
     overDaily: (n, a, m) => `Day #${n} · Try ${a}/${m}`, overChallenge: d => `Challenge · ${d} map`, overFree: 'Free play', zoneN: n => ` · Zone ${n}`,
     newRecord: 'NEW BEST', pts: 'pts',
@@ -368,7 +406,19 @@ const I18N = {
     reported: 'Reported. Thank you. We review reports within 24 hours.', reportFail: "Couldn't send the report. Please try again.",
     hiddenOne: 'Player hidden on this device', hiddenCount: n => `${n} hidden on this device. `, showAll: 'Show all',
     nameRules: 'By submitting a name you agree to the rules: names are public, and offensive names are not tolerated and get removed.', rulesLink: 'Read the rules', nameBad: 'That name is not allowed. Please choose another.',
-    nameShort: 'Name needs at least 2 characters', nameSaved: 'Name saved', nameSavedNoSync: "Name saved, but the ranking hasn't updated yet"
+    nameShort: 'Name needs at least 2 characters', nameSaved: 'Name saved', nameSavedNoSync: "Name saved, but the ranking hasn't updated yet",
+    boss: 'Weekly boss', bossSeason: { xmas: 'Christmas map', newyear: 'New Year map', tet: 'Tết map' },
+    bossSub: (best, s) => (best ? `best ${best} · ` : 'harder map, same for everyone · ') + `new map in ${s}`, days: n => `${n} ${n === 1 ? 'day' : 'days'}`,
+    hudBoss: n => `Boss · week ${n}`, overBoss: n => `Weekly boss · week ${n}`, shHeadBoss: (n, s) => `🌠 ORBIT HOP · Boss week ${n} — ${s} pts`,
+    labelBinary: 'SPEED SHIFT', labelPulse: 'PULSING PULL',
+    seasonName: { xmas: 'Christmas', newyear: 'New Year', tet: 'Lunar New Year' },
+    seasonMsg: { xmas: '🎄 Merry Christmas! Play one run to unlock the Christmas Star skin.', newyear: '🎆 Happy New Year! Play one run to unlock the Firework skin.', tet: '🧧 Happy Lunar New Year! Play one run to unlock the Lucky Red skin.' },
+    skins: 'Comet skins', skinsTitle: 'Comet skins', closeSkins: 'Close skins', skinsSub: 'Unlock new looks by playing. They change how your comet looks, not how it flies.',
+    skinOn: 'Equipped', skinUse: 'Tap to use', skinNew: n => `New skin unlocked: ${n}! Open Comet skins to use it.`,
+    req: {
+      score: n => `Score ${n} in one run`, planets: n => `Reach ${n} planets in total`, streak: n => `Get a ×${n} perfect streak`, zone: n => `Reach zone ${n}`,
+      days: n => `Play the daily on ${n} different days`, boss: n => `Score ${n} on a weekly boss`, season: name => `Play one run during ${name}`, seasonOver: name => `Comes back next ${name}`
+    }
   },
   vi: {
     name1: 'Quỹ', name2: 'Đạo', title: 'Quỹ Đạo: Orbit Hop',
@@ -394,7 +444,8 @@ const I18N = {
       crash: ['Hết giờ! Để ý vòng đếm ngược quanh hành tinh nhé.', 'Chần chừ quá lâu, hành tinh đã kéo bạn xuống.'],
       hot: ['Sao lùn đỏ thiêu rụi bạn. Ở đây đồng hồ chạy nhanh hơn.', 'Quá nóng! Sao lùn đỏ không cho ai nán lại lâu.'],
       lost: ['Trôi vào hư vô...', 'Bay lạc khỏi dải Ngân Hà.', 'Vũ trụ rộng lắm, nhưng không rộng thế đâu.'],
-      near: ['Suýt nữa thôi! Hụt đúng một sợi tóc.', 'Sượt qua vùng hút trong gang tấc!']
+      near: ['Suýt nữa thôi! Hụt đúng một sợi tóc.', 'Sượt qua vùng hút trong gang tấc!'],
+      moon: ['Mặt trăng chắn đường!', 'Đâm vào mặt trăng. Để ý nó bay vòng quanh nhé.']
     },
     overDaily: (n, a, m) => `Ngày #${n} · Lượt ${a}/${m}`, overChallenge: d => `Thách đấu · bản đồ ${d}`, overFree: 'Chế độ tự do', zoneN: n => ` · Vùng ${n}`,
     newRecord: 'KỶ LỤC MỚI', pts: 'điểm',
@@ -428,7 +479,19 @@ const I18N = {
     reported: 'Đã báo cáo. Cảm ơn bạn. Báo cáo được xem trong vòng 24 giờ.', reportFail: 'Chưa gửi được báo cáo. Thử lại nhé.',
     hiddenOne: 'Đã ẩn người chơi này trên máy bạn', hiddenCount: n => `Đang ẩn ${n} người trên máy này. `, showAll: 'Hiện lại',
     nameRules: 'Gửi tên là bạn đồng ý với quy định: tên hiện công khai, tên phản cảm không được chấp nhận và sẽ bị gỡ.', rulesLink: 'Đọc quy định', nameBad: 'Tên này không được phép. Hãy chọn tên khác.',
-    nameShort: 'Tên cần ít nhất 2 ký tự', nameSaved: 'Đã lưu tên', nameSavedNoSync: 'Đã lưu tên, nhưng chưa cập nhật được lên bảng'
+    nameShort: 'Tên cần ít nhất 2 ký tự', nameSaved: 'Đã lưu tên', nameSavedNoSync: 'Đã lưu tên, nhưng chưa cập nhật được lên bảng',
+    boss: 'Màn trùm tuần', bossSeason: { xmas: 'Màn Giáng Sinh', newyear: 'Màn Năm Mới', tet: 'Màn Tết' },
+    bossSub: (best, s) => (best ? `kỷ lục ${best} · ` : 'khó hơn, ai cũng chung một màn · ') + `màn mới sau ${s}`, days: n => `${n} ngày`,
+    hudBoss: n => `Trùm · tuần ${n}`, overBoss: n => `Màn trùm · tuần ${n}`, shHeadBoss: (n, s) => `🌠 QUỸ ĐẠO · Màn trùm tuần ${n} — ${s} điểm`,
+    labelBinary: 'ĐỔI TỐC', labelPulse: 'VÙNG HÚT CO GIÃN',
+    seasonName: { xmas: 'Giáng Sinh', newyear: 'Năm Mới', tet: 'Tết' },
+    seasonMsg: { xmas: '🎄 Giáng Sinh vui vẻ! Chơi một ván để mở skin Sao Giáng Sinh.', newyear: '🎆 Chúc mừng năm mới! Chơi một ván để mở skin Pháo Hoa.', tet: '🧧 Chúc mừng năm mới! Chơi một ván để mở skin Lì Xì.' },
+    skins: 'Skin sao chổi', skinsTitle: 'Skin sao chổi', closeSkins: 'Đóng skin', skinsSub: 'Chơi để mở khoá skin mới. Skin chỉ đổi vẻ ngoài, không đổi cách bay.',
+    skinOn: 'Đang dùng', skinUse: 'Chạm để dùng', skinNew: n => `Mở khoá skin mới: ${n}! Vào Skin sao chổi để dùng.`,
+    req: {
+      score: n => `Đạt ${n} điểm trong một ván`, planets: n => `Bay qua tổng cộng ${n} hành tinh`, streak: n => `Lập chuỗi hoàn hảo ×${n}`, zone: n => `Tới vùng ${n}`,
+      days: n => `Chơi thử thách hôm nay ${n} ngày khác nhau`, boss: n => `Đạt ${n} điểm ở màn trùm tuần`, season: name => `Chơi một ván dịp ${name}`, seasonOver: name => `Quay lại dịp ${name} tới`
+    }
   }
 };
 let lang = store.get('qd-lang', 'en');
@@ -449,6 +512,7 @@ function applyLang() {
   $('l-vi').setAttribute('aria-pressed', lang === 'vi' ? 'true' : 'false');
   renderMute(); refreshMenu();
   if (boardOpen) { boardFoot(); loadBoard(); }
+  if (skinsOpen) renderSkins();
 }
 function setLang(l) { if (!I18N[l] || l === lang) return; lang = l; store.set('qd-lang', l); applyLang(); }
 
@@ -580,7 +644,7 @@ const zoneName = i => t('zones')[Math.min(ZONE_COUNT - 1, zoneOf(i))];
 function genPlanet(g, i) {
   const R = g.rng;
   if (i === 0) return makePlanet(R, 200, 0, 36, 92, 2.3, 12, 0, 0, 0);
-  const prev = g.planets[i - 1], d = Math.min(1, (i - 1) / 40);
+  const prev = g.planets[i - 1], d = Math.min(1, (i - 1) / 40 + g.dOff);   // dOff > 0: màn trùm, khó ngay từ đầu
   let r = lerp(32, 17, d) + R() * 7;
   let gap = lerp(44, 26, d) + R() * 7;
   let w = lerp(2.3, 3.6, d) + R() * 0.45;
@@ -608,13 +672,30 @@ function genPlanet(g, i) {
       g.lastWorm = i;
     }
   }
+  if (g.v2) addExtras(g, i, P, d);
   return P;
+}
+// Loại hành tinh mới (chỉ ở chơi tự do và màn trùm). Dùng bộ số ngẫu nhiên RIÊNG (rng2) nên bộ số sinh bản đồ
+// không bị đụng tới: bản đồ Thử thách hôm nay vẫn giống hệt trên mọi bản app và web.
+//  - mặt trăng: bay vòng ngoài vùng hút, đâm vào là nổ
+//  - sao đôi: tốc độ bay quanh lúc nhanh lúc chậm
+//  - vùng hút co giãn: vùng hút phình ra rồi thu lại
+const BIN = ['#fff6d8', '#ffb35c', '#6b3a8f'];
+function addExtras(g, i, P, d) {
+  if (i < 3) return;
+  const X = g.rng2, dd = Math.min(1, d + (g.boss ? 0.2 : 0));
+  if (P.kind === 'normal' && i >= 5 && X() < lerp(0.1, 0.22, dd)) {
+    P.kind = 'binary'; P.ring = false; P.pal = BIN;
+    P.wob = { a: 0.45 + X() * 0.25, f: 0.3 + X() * 0.2, ph: X() * TAU };
+  }
+  if (P.kind !== 'giant' && X() < lerp(0.12, 0.3, dd)) P.moon = { a: X() * TAU, w: (X() < 0.5 ? -1 : 1) * (0.8 + X() * 0.6 + dd * 0.4), r: 9 + X() * 2, d: P.cap + 15, x: 0, y: 0 };
+  else if (P.kind !== 'binary' && i >= 4 && X() < lerp(0.1, 0.24, dd)) { P.cap0 = P.cap; P.pulse = { a: 0.17, f: 0.28 + X() * 0.18, ph: X() * TAU }; }
 }
 function ensure(g, upto) { while (g.planets.length <= upto) g.planets.push(genPlanet(g, g.planets.length)); }
 
 function newRun(seed, opts = {}) {
   const g = {
-    rng: mulberry32(seed), planets: [], T: 0, cam: 0, score: 0, maxIdx: 0, streak: 0, bestStreak: 0, grid: [],
+    rng: mulberry32(seed), rng2: mulberry32((seed ^ 0x9e3779b9) >>> 0), v2: !!opts.v2, boss: !!opts.boss, dOff: opts.boss ? 0.3 : 0, planets: [], T: 0, cam: 0, score: 0, maxIdx: 0, streak: 0, bestStreak: 0, grid: [],
     trail: [], parts: [], rings: [], pops: [], shake: 0, auto: !!opts.auto, over: false, deadT: 0, shown: false,
     minRatio: 9, target: opts.target || 0, beat: false, date: opts.date || 0, death: '', worms: [], lastWorm: 0, wormCount: 0, flash: 0,
     comet: { state: 'ready', p: 0, th: -Math.PI / 2, w: 2.3, t: 0, tAll: 1, rho0: 0, rhoEntry: 0, decay: 0, rho: 0, x: 0, y: 0, vx: 0, vy: 0, from: 0, ft: 0, nextTick: 0 }
@@ -647,7 +728,7 @@ function capture(g, j, worm) {
   const q = worm ? 1 : ratio < 0.28 ? 2 : ratio < 0.62 ? 1 : 0;
   const s = Math.sign(rx * c.vy - ry * c.vx) || 1;
   // sau lỗ sâu: hoãn đồng hồ 0.6s để camera kịp đuổi theo
-  Object.assign(c, { state: 'orbit', p: j, th: Math.atan2(ry, rx), w: s * P.w, t: worm ? -0.6 : 0, tAll: 0, rhoEntry: d, rho0: P.r + (P.cap - P.r) * 0.72, nextTick: 0 });
+  Object.assign(c, { state: 'orbit', p: j, th: Math.atan2(ry, rx), w: s * P.w, t: worm ? -0.6 : 0, tAll: 0, rhoEntry: d, rho0: P.r + ((P.cap0 || P.cap) - P.r) * 0.72, nextTick: 0 });
   c.decay = (c.rho0 - (P.r + 5)) / P.life;
   ensure(g, j + 8);
 
@@ -704,12 +785,16 @@ function die(g, kind) {
 
 function update(g, dt) {
   g.T += dt;
-  for (const p of g.planets) p.x = p.amp ? p.bx + p.amp * Math.sin(p.f * g.T * TAU + p.ph) : p.bx;
+  for (const p of g.planets) {
+    p.x = p.amp ? p.bx + p.amp * Math.sin(p.f * g.T * TAU + p.ph) : p.bx;
+    if (p.pulse) p.cap = p.cap0 * (1 + p.pulse.a * Math.sin(p.pulse.f * g.T * TAU + p.pulse.ph));
+    if (p.moon) { const m = p.moon, a = m.a + m.w * g.T; m.x = p.x + Math.cos(a) * m.d; m.y = p.y + Math.sin(a) * m.d; }
+  }
   const c = g.comet;
 
   if (c.state === 'ready' || c.state === 'orbit') {
     const P = g.planets[c.p];
-    c.th += c.w * dt; c.tAll += dt;
+    c.th += c.w * dt * (P.wob ? 1 + P.wob.a * Math.sin(P.wob.f * g.T * TAU + P.wob.ph) : 1); c.tAll += dt;
     if (c.state === 'orbit') c.t += dt;
     c.rho = c.rho0 - c.decay * Math.max(0, c.t) + (c.rhoEntry - c.rho0) * Math.exp(-c.tAll * 9);
     c.x = P.x + Math.cos(c.th) * c.rho; c.y = P.y + Math.sin(c.th) * c.rho;
@@ -722,8 +807,10 @@ function update(g, dt) {
   } else if (c.state === 'fly') {
     c.x += c.vx * dt; c.y += c.vy * dt; c.ft += dt;
     for (let j = 0; j < g.planets.length; j++) {
+      const P = g.planets[j];
+      if (P.moon && Math.hypot(c.x - P.moon.x, c.y - P.moon.y) < P.moon.r + 4) { die(g, 'moon'); break; }
       if (j === c.from) continue;
-      const P = g.planets[j], d = Math.hypot(c.x - P.x, c.y - P.y);
+      const d = Math.hypot(c.x - P.x, c.y - P.y);
       if (j > c.from) g.minRatio = Math.min(g.minRatio, d / P.cap);
       if (d < P.cap) { capture(g, j); break; }
     }
@@ -779,6 +866,39 @@ function makeStars() {
   for (let i = 0; i < n; i++) stars.push({ x: Math.random() * cssW, y: Math.random() * cssH, z: [0.06, 0.16, 0.34][i % 3], s: Math.random() * 1.3 + 0.3, a: Math.random() * 0.6 + 0.3, tw: Math.random() * TAU });
 }
 const NEB = [[0.2, 0.25, 'rgba(124,90,255,0.20)'], [0.85, 0.6, 'rgba(255,110,170,0.13)'], [0.4, 0.95, 'rgba(70,200,255,0.12)']];
+// Trang trí mùa lễ: tuyết (Giáng Sinh), pháo hoa (Năm Mới, Tết), hoa mai (Tết). Không lưu trạng thái: vị trí tính theo thời gian.
+const FLAKES = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.8 + Math.random() * 2.2, v: 0.3 + Math.random() * 0.7, ph: Math.random() * TAU }));
+const FW_COL = ['#ffd66b', '#ff8fb1', '#7ef0ff', '#ffffff', '#ff5e5e'];
+function drawSeason(now, camPx) {
+  ctx.fillStyle = STINT[SEASON]; ctx.fillRect(0, 0, cssW, cssH);
+  if (reduceMotion) return;
+  if (SEASON === 'xmas' || SEASON === 'tet') {
+    const n = SEASON === 'xmas' ? FLAKES.length : 22;
+    for (let i = 0; i < n; i++) {
+      const f = FLAKES[i], y = ((f.y * cssH + now * f.v * 38 - camPx * 0.05) % cssH + cssH) % cssH, x = f.x * cssW + Math.sin(now * 0.7 + f.ph) * 14;
+      if (SEASON === 'xmas') { ctx.globalAlpha = 0.35 + f.v * 0.5; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, f.s, 0, TAU); ctx.fill(); }
+      else {   // hoa mai vàng năm cánh
+        ctx.globalAlpha = 0.75; ctx.fillStyle = '#ffd34d';
+        const rr = 2.2 + f.s, rot = now * f.v + f.ph;
+        for (let k = 0; k < 5; k++) { const a = rot + k * TAU / 5; ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, rr * 0.75, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#d9480f'; ctx.beginPath(); ctx.arc(x, y, rr * 0.5, 0, TAU); ctx.fill();
+      }
+    }
+  }
+  if (SEASON === 'newyear' || SEASON === 'tet') {
+    const P = 1.4, slot = Math.floor(now / P);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let sl = slot - 1; sl <= slot; sl++) {
+      const R = mulberry32(sl * 7919 + 13), cx = R() * cssW, cy = cssH * (0.08 + R() * 0.35), col = FW_COL[Math.floor(R() * FW_COL.length)], age = now - sl * P;
+      if (age > 1.3) continue;
+      const k = age / 1.3, rad = (1 - Math.pow(1 - k, 3)) * Math.min(cssW, 420) * 0.16;
+      ctx.globalAlpha = (1 - k) * 0.8; ctx.fillStyle = col;
+      for (let i = 0; i < 20; i++) { const a = i * TAU / 20; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad + k * k * 26, 1.8 * (1 - k) + 0.6, 0, TAU); ctx.fill(); }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = 1;
+}
 
 function draw(g) {
   const now = performance.now() / 1000;
@@ -803,6 +923,7 @@ function draw(g) {
     ctx.fillRect(s.x, y, s.s, s.s);
   }
   ctx.globalAlpha = 1;
+  if (SEASON) drawSeason(now, camPx);
 
   let sx = 0, sy = 0;
   if (g.shake > 0.3 && !reduceMotion) { sx = (Math.random() - 0.5) * g.shake; sy = (Math.random() - 0.5) * g.shake; }
@@ -882,6 +1003,10 @@ function draw(g) {
     if (P.y > bot + 800) P.sprite = null;
     if (P.y < top || P.y > bot) continue;
     drawPlanet(P, j < cur ? 0.5 : 1);
+    if (j === cur + 1 && !g.auto && (P.wob || P.pulse)) {
+      ctx.fillStyle = P.wob ? '#ffc98a' : '#7ef0ff'; ctx.textAlign = 'center'; ctx.font = '800 12px ' + FD;
+      ctx.fillText(t(P.wob ? 'labelBinary' : 'labelPulse'), P.x, P.y + (P.cap0 || P.cap) * 1.17 + 14);
+    }
   }
 
   // hint under first planet
@@ -901,19 +1026,24 @@ function draw(g) {
   for (let i = 1; i < n; i++) {
     const k = i / n;
     ctx.beginPath(); ctx.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); ctx.lineTo(tr[i * 2], tr[i * 2 + 1]);
-    const fever = g.streak >= 5;
+    const fever = g.streak >= 5, tc = curSkin.trail;
     ctx.strokeStyle = fever ? `rgba(255,${Math.round(lerp(120, 230, k))},${Math.round(lerp(60, 150, k))},${k * 0.95})`
-      : `rgba(${Math.round(lerp(255, 126, k))},${Math.round(lerp(143, 240, k))},${Math.round(lerp(177, 255, k))},${k * 0.85})`;
+      : tc === 'rainbow' ? `hsla(${Math.round(i * 9 + now * 160) % 360},100%,70%,${(k * 0.85).toFixed(3)})`
+      : tc === 'sparkle' ? hexA(SPARK[i % 4], k * 0.85)
+      : mixA(tc[0], tc[1], k, k * 0.85);
     ctx.lineWidth = 0.6 + k * (fever ? 9 : 6); ctx.stroke();
   }
 
   // comet
   if (c.state !== 'dead') {
     const gl = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 20);
-    gl.addColorStop(0, 'rgba(126,240,255,0.65)'); gl.addColorStop(1, 'rgba(126,240,255,0)');
+    gl.addColorStop(0, hexA(curSkin.glow, 0.65)); gl.addColorStop(1, hexA(curSkin.glow, 0));
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(c.x, c.y, 20, 0, TAU); ctx.fill();
-    ctx.fillStyle = g.streak >= 3 ? '#ffd66b' : '#ffffff';
-    ctx.beginPath(); ctx.arc(c.x, c.y, 5, 0, TAU); ctx.fill();
+    ctx.fillStyle = g.streak >= 3 ? (curSkin.id === 'gold' ? '#ffffff' : '#ffd66b') : curSkin.core;
+    ctx.beginPath();
+    if (curSkin.shape === 'star') { for (let k = 0; k < 10; k++) { const a = now * 2 + k * Math.PI / 5, rr = k % 2 ? 3.4 : 8; ctx.lineTo(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr); } ctx.closePath(); }
+    else ctx.arc(c.x, c.y, 5, 0, TAU);
+    ctx.fill();
   }
 
   // particles
@@ -1079,12 +1209,50 @@ function drawPlanet(P, alpha) {
     ag.addColorStop(0, `rgba(255,120,50,${0.55 * pu})`); ag.addColorStop(1, 'rgba(255,120,50,0)');
     ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, TAU); ctx.fill();
   }
-  const ringed = P.ring || P.kind === 'giant';
-  if (ringed) ringArc(P, Math.PI, TAU, false);
-  const s = planetSprite(P), d = s.size / s.k;
-  ctx.drawImage(s.cvs, x - d / 2, y - d / 2, d, d);
-  if (ringed) ringArc(P, 0, Math.PI, true);
+  if (P.kind === 'binary') drawBinary(P);
+  else {
+    const ringed = P.ring || P.kind === 'giant';
+    if (ringed) ringArc(P, Math.PI, TAU, false);
+    const s = planetSprite(P), d = s.size / s.k;
+    ctx.drawImage(s.cvs, x - d / 2, y - d / 2, d, d);
+    if (ringed) ringArc(P, 0, Math.PI, true);
+  }
+  if (P.moon) drawMoon(P);
   ctx.globalAlpha = 1;
+}
+// Sao đôi: hai ngôi sao xoay quanh nhau trong một đĩa sáng
+function drawBinary(P) {
+  const { x, y, r } = P, a = performance.now() / 1000 * 2.2 + P.bx;
+  const dg = ctx.createRadialGradient(x, y, 0, x, y, r * 1.7);
+  dg.addColorStop(0, 'rgba(255,190,120,0.32)'); dg.addColorStop(1, 'rgba(255,190,120,0)');
+  ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(x, y, r * 1.7, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,214,160,0.25)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.ellipse(x, y, r * 0.5, r * 0.45, 0, 0, TAU); ctx.stroke();
+  for (let k = 0; k < 2; k++) {
+    const ang = a + k * Math.PI, px = x + Math.cos(ang) * r * 0.5, py = y + Math.sin(ang) * r * 0.45, sr = k ? r * 0.36 : r * 0.48;
+    const c0 = k ? '#ffe7bf' : '#ffffff', c1 = k ? '#ff8a3d' : '#7ec8ff';
+    const gl = ctx.createRadialGradient(px, py, sr * 0.5, px, py, sr * 2.2);
+    gl.addColorStop(0, hexA(c1, 0.55)); gl.addColorStop(1, hexA(c1, 0));
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(px, py, sr * 2.2, 0, TAU); ctx.fill();
+    const core = ctx.createRadialGradient(px - sr * 0.3, py - sr * 0.3, 0, px, py, sr);
+    core.addColorStop(0, c0); core.addColorStop(1, c1);
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(px, py, sr, 0, TAU); ctx.fill();
+  }
+}
+// Mặt trăng: đường bay mờ và một quầng hồng báo nguy hiểm
+function drawMoon(P) {
+  const m = P.moon;
+  ctx.setLineDash([3, 6]); ctx.strokeStyle = 'rgba(255,143,177,0.38)'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(P.x, P.y, m.d, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  const hg = ctx.createRadialGradient(m.x, m.y, m.r * 0.8, m.x, m.y, m.r * 2.2);
+  hg.addColorStop(0, 'rgba(255,143,177,0.6)'); hg.addColorStop(1, 'rgba(255,143,177,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 2.2, 0, TAU); ctx.fill();
+  const b = ctx.createRadialGradient(m.x - m.r * 0.35, m.y - m.r * 0.35, 0, m.x, m.y, m.r);
+  b.addColorStop(0, '#f2eefc'); b.addColorStop(1, '#8a84a6');
+  ctx.fillStyle = b; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(70,64,100,0.45)';
+  ctx.beginPath(); ctx.arc(m.x + m.r * 0.3, m.y + m.r * 0.15, m.r * 0.28, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(m.x - m.r * 0.25, m.y + m.r * 0.4, m.r * 0.16, 0, TAU); ctx.fill();
 }
 
 const hexCache = {};
@@ -1106,6 +1274,116 @@ function resize() {
   const colW = Math.min(cssW, cssH * 0.62, 520);
   scale = colW / W; offX = (cssW - colW) / 2; viewH = cssH / scale;
   makeStars();
+}
+
+/* ---------- mùa lễ, màn trùm tuần, skin ---------- */
+// Mùa lễ chỉ đổi phần trang trí (tuyết, pháo hoa, hoa mai), không đổi bản đồ. Thử trước bằng ?season=xmas|newyear|tet
+const TET = { 2027: [20270201, 20270212], 2028: [20280121, 20280201], 2029: [20290208, 20290219] };
+function seasonOf(day) {
+  const m = day % 10000, tt = TET[Math.floor(day / 10000)];
+  if (m >= 1215 && m <= 1226) return 'xmas';
+  if (m >= 1230 || m <= 102) return 'newyear';
+  if (tt && day >= tt[0] && day <= tt[1]) return 'tet';
+  return '';
+}
+let SEASON = seasonOf(TODAY);
+try { const q = new URLSearchParams(location.search).get('season'); if (q != null) SEASON = ['xmas', 'newyear', 'tet'].includes(q) ? q : ''; } catch (e) {}
+const STINT = { xmas: 'rgba(40,170,100,0.07)', newyear: 'rgba(255,200,80,0.05)', tet: 'rgba(230,40,40,0.10)' };
+
+// Màn trùm tuần: một bản đồ khó hơn cho cả tuần (thứ Hai tới Chủ nhật, giờ Việt Nam), ai cũng chung một màn
+const WEEK = Math.floor((dayNo(TODAY) + 2) / 7) + 1;
+const bossSeed = () => (seedOf(20000000 + WEEK) ^ 0x0b055) >>> 0;
+function bossLeft() { const left = 7 - ((dayNo(TODAY) + 2) % 7); return left <= 1 ? untilMidnight() : t('days', left); }
+function getBoss() { const b = store.get('qd-boss', null); return b && b.week === WEEK ? b : { week: WEEK, best: 0, runs: 0 }; }
+
+// Thành tích của máy này, dùng để mở khoá skin
+function getStats() {
+  const st = Object.assign({ planets: 0, bestScore: 0, bestStreak: 0, maxIdx: 0, days: 0, lastDay: 0, bossBest: 0, seasons: [] }, store.get('qd-stats', {}));
+  const dd = store.get('qd-daily', null);
+  st.bestScore = Math.max(st.bestScore, store.get('qd-best', 0), (dd && dd.best) || 0);   // người chơi cũ: lấy kỷ lục sẵn có
+  if (!Array.isArray(st.seasons)) st.seasons = [];
+  return st;
+}
+const SKINS = [
+  { id: 'classic', name: { en: 'Classic', vi: 'Cổ điển' }, core: '#ffffff', glow: '#7ef0ff', trail: ['#ff8fb1', '#7ef0ff'] },
+  { id: 'ember', name: { en: 'Ember', vi: 'Than hồng' }, core: '#fff1c9', glow: '#ff8a3d', trail: ['#ff3d3d', '#ffb347'], req: ['score', 25] },
+  { id: 'aurora', name: { en: 'Aurora', vi: 'Cực quang' }, core: '#eafff4', glow: '#5effb0', trail: ['#9b7bff', '#5effb0'], req: ['planets', 150] },
+  { id: 'gold', name: { en: 'Golden', vi: 'Hoàng kim' }, core: '#fff6c8', glow: '#ffd66b', trail: ['#d99a2b', '#fff1a8'], req: ['streak', 8] },
+  { id: 'void', name: { en: 'Void', vi: 'Hư không' }, core: '#ffffff', glow: '#b06bff', trail: ['#2a1460', '#c9b5ff'], req: ['zone', 4] },
+  { id: 'rainbow', name: { en: 'Rainbow', vi: 'Cầu vồng' }, core: '#ffffff', glow: '#ffffff', trail: 'rainbow', req: ['days', 7] },
+  { id: 'boss', name: { en: 'Boss Slayer', vi: 'Diệt trùm' }, core: '#ffe0e0', glow: '#ff3d6e', trail: ['#3a0a1e', '#ff3d6e'], req: ['boss', 30] },
+  { id: 'xmas', name: { en: 'Christmas Star', vi: 'Sao Giáng Sinh' }, core: '#fff6c8', glow: '#ffd66b', trail: ['#e8303a', '#3fd07a'], shape: 'star', req: ['season', 'xmas'] },
+  { id: 'firework', name: { en: 'Firework', vi: 'Pháo Hoa' }, core: '#ffffff', glow: '#ffd66b', trail: 'sparkle', req: ['season', 'newyear'] },
+  { id: 'tet', name: { en: 'Lucky Red', vi: 'Lì Xì' }, core: '#ffe9a8', glow: '#ff3b3b', trail: ['#c4161c', '#ffd34d'], shape: 'star', req: ['season', 'tet'] }
+];
+const SPARK = ['#ffd66b', '#ffffff', '#ff8fb1', '#7ef0ff'];
+// [đã có, cần có] của một điều kiện mở khoá
+function progressOf(sk, st) {
+  if (!sk.req) return [1, 1];
+  const [k, n] = sk.req;
+  if (k === 'season') return [st.seasons.includes(n) ? 1 : 0, 1];
+  const have = { score: st.bestScore, planets: st.planets, streak: st.bestStreak, zone: zoneOf(st.maxIdx) + 1, days: st.days, boss: st.bossBest }[k] || 0;
+  return [Math.min(have, n), n];
+}
+const isUnlocked = (sk, st) => { const [a, b] = progressOf(sk, st); return a >= b; };
+const reqText = sk => {
+  const [k, n] = sk.req;
+  if (k === 'season') { const name = t('seasonName')[n]; return SEASON === n ? t('req').season(name) : t('req').seasonOver(name); }
+  return t('req')[k](n);
+};
+let curSkin = SKINS[0];
+function loadSkin() { const st = getStats(), sk = SKINS.find(x => x.id === store.get('qd-skin', 'classic')); curSkin = sk && isUnlocked(sk, st) ? sk : SKINS[0]; }
+// Ghi thành tích sau mỗi ván và báo skin mới mở khoá
+function recordRun(g) {
+  const st = getStats();
+  st.planets += g.maxIdx; st.bestScore = Math.max(st.bestScore, g.score); st.bestStreak = Math.max(st.bestStreak, g.bestStreak); st.maxIdx = Math.max(st.maxIdx, g.maxIdx);
+  if (mode === 'daily' && st.lastDay !== TODAY) { st.days++; st.lastDay = TODAY; }
+  if (mode === 'boss') st.bossBest = Math.max(st.bossBest, g.score);
+  if (SEASON && !st.seasons.includes(SEASON)) st.seasons.push(SEASON);
+  store.set('qd-stats', st);
+  checkUnlocks(st, true);
+}
+function checkUnlocks(st, announce) {
+  const known = store.get('qd-skins-known', ['classic']);
+  const fresh = SKINS.filter(sk => isUnlocked(sk, st) && !known.includes(sk.id));
+  if (!fresh.length) return;
+  store.set('qd-skins-known', known.concat(fresh.map(sk => sk.id)));
+  store.set('qd-skin-dot', true); $('m-skin-dot').hidden = false;
+  if (announce) setTimeout(() => toast(t('skinNew', fresh[0].name[lang] || fresh[0].name.en)), 900);
+}
+let skinsOpen = false;
+function openSkins() {
+  skinsOpen = true; $('skins').hidden = false;
+  store.set('qd-skin-dot', false); $('m-skin-dot').hidden = true;
+  renderSkins(); $('b-skins-close').focus({ preventScroll: true });
+}
+function closeSkins() { skinsOpen = false; $('skins').hidden = true; }
+function renderSkins() {
+  const st = getStats(), grid = $('sk-grid');
+  grid.textContent = '';
+  for (const sk of SKINS) {
+    const ok = isUnlocked(sk, st), on = curSkin.id === sk.id;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'skin';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.disabled = !ok;
+    const pv = document.createElement('span'); pv.className = 'pv';
+    const tr = document.createElement('i');
+    tr.style.background = sk.trail === 'rainbow' ? 'linear-gradient(90deg,#ff5e7e,#ffd66b,#5effb0,#7ec8ff,#c9b5ff)' : sk.trail === 'sparkle' ? `linear-gradient(90deg,${SPARK.join(',')})` : `linear-gradient(90deg,${hexA(sk.trail[0], 0.15)},${sk.trail[1]})`;
+    const dot = document.createElement('b'); dot.style.background = sk.core; dot.style.boxShadow = `0 0 14px 4px ${hexA(sk.glow, 0.7)}`;
+    if (sk.shape === 'star') dot.style.clipPath = 'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)';
+    pv.append(tr, dot);
+    const nm = document.createElement('strong'); nm.textContent = sk.name[lang] || sk.name.en;
+    const sub = document.createElement('small');
+    sub.textContent = on ? t('skinOn') : ok ? t('skinUse') : reqText(sk);
+    b.append(pv, nm, sub);
+    if (!ok && sk.req[0] !== 'season') {
+      const [a, n] = progressOf(sk, st), bar = document.createElement('span'); bar.className = 'bar';
+      const fill = document.createElement('span'); fill.style.width = Math.round(a / n * 100) + '%'; bar.append(fill);
+      const num = document.createElement('small'); num.textContent = `${a}/${n}`;
+      b.append(bar, num);
+    }
+    if (ok) b.addEventListener('click', () => { curSkin = sk; store.set('qd-skin', sk.id); renderSkins(); });
+    grid.append(b);
+  }
 }
 
 /* ---------- UI state ---------- */
@@ -1143,6 +1421,11 @@ function refreshMenu() {
   if (fb) parts.push(t('freeBest', fb));
   $('m-best').innerHTML = parts.join(' · ');
   $('m-best').hidden = !parts.length;
+  const bs = getBoss();
+  $('m-boss').textContent = SEASON ? t('bossSeason')[SEASON] : t('boss');
+  $('m-boss-sub').textContent = t('bossSub', bs.best, bossLeft());
+  $('m-season').hidden = !SEASON;
+  if (SEASON) $('m-season').textContent = t('seasonMsg')[SEASON];
   if (challenge) {
     $('m-challenge').hidden = false; $('b-challenge').hidden = false;
     $('m-challenge').innerHTML = t('challengeMsg', challenge.score, fmtDate(challenge.date));
@@ -1165,16 +1448,18 @@ function startRun(md) {
   }
   if (md === 'challenge') { seed = seedOf(challenge.date); date = challenge.date; target = challenge.score; }
   if (md === 'free') seed = randSeed();
+  if (md === 'boss') seed = bossSeed();
   mode = md;
-  game = newRun(seed, { target, date });
+  // Thử thách hôm nay và thách đấu giữ nguyên bản đồ cũ; chơi tự do và màn trùm có thêm loại hành tinh mới
+  game = newRun(seed, { target, date, v2: md === 'free' || md === 'boss', boss: md === 'boss' });
   game.bonus = md === 'daily' && attemptNo > DAILY_TRIES;   // lượt thêm nhờ xem quảng cáo
   state = 'play';
   $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false; $('o-text').hidden = true;
   const hb = document.createElement('b');
-  hb.textContent = md === 'daily' ? t('hudDay', dayNo(TODAY)) : md === 'challenge' ? t('hudChallenge', fmtDate(date)) : t('hudFree');
+  hb.textContent = md === 'daily' ? t('hudDay', dayNo(TODAY)) : md === 'challenge' ? t('hudChallenge', fmtDate(date)) : md === 'boss' ? t('hudBoss', WEEK) : t('hudFree');
   $('h-mode').replaceChildren(hb);
   const dn = getDaily();
-  $('h-sub').textContent = md === 'daily' ? t('hudTry', attemptNo, triesTotal(dn)) + (target ? t('hudNeed', target + 1) : '') : target ? t('hudTarget', target + 1) : dn.used >= triesTotal(dn) ? t('hudNoCount') : t('hudBest', store.get('qd-best', 0));
+  $('h-sub').textContent = md === 'boss' ? t('hudBest', getBoss().best) : md === 'daily' ? t('hudTry', attemptNo, triesTotal(dn)) + (target ? t('hudNeed', target + 1) : '') : target ? t('hudTarget', target + 1) : dn.used >= triesTotal(dn) ? t('hudNoCount') : t('hudBest', store.get('qd-best', 0));
   if (md === 'free' && dn.used >= triesTotal(dn)) toast(t('toastFreeNow', triesTotal(dn)));
   hudScore(game);
 }
@@ -1207,6 +1492,10 @@ function onGameOver(g) {
     const d = getDaily(); d.runs.push(g.score);
     if (counts && (g.score > d.best || d.bestPlanets == null)) { isNew = g.score > d.best && d.runs.length > 1; d.best = Math.max(d.best, g.score); d.bestPlanets = g.maxIdx; d.bestStreak = g.bestStreak; }
     saveDaily(d); best = d.best;
+  } else if (mode === 'boss') {
+    const b = getBoss(); b.runs++;
+    if (g.score > b.best) { isNew = b.best > 0; b.best = g.score; }
+    store.set('qd-boss', b); best = b.best;
   } else if (mode === 'free') {
     const fb = store.get('qd-best', 0);
     if (g.score > fb) { store.set('qd-best', g.score); isNew = fb > 0; }
@@ -1216,7 +1505,8 @@ function onGameOver(g) {
     if (g.score > cb) store.set(k, g.score);
     best = Math.max(cb, g.score);
   }
-  $('o-ctx').textContent = (mode === 'daily' ? t('overDaily', dayNo(TODAY), attemptNo, triesTotal(getDaily())) : mode === 'challenge' ? t('overChallenge', fmtDate(g.date)) : t('overFree')) + t('zoneN', zoneOf(g.maxIdx) + 1);
+  if (!g.statsCounted) { g.statsCounted = true; recordRun(g); }
+  $('o-ctx').textContent = (mode === 'daily' ? t('overDaily', dayNo(TODAY), attemptNo, triesTotal(getDaily())) : mode === 'challenge' ? t('overChallenge', fmtDate(g.date)) : mode === 'boss' ? t('overBoss', WEEK) : t('overFree')) + t('zoneN', zoneOf(g.maxIdx) + 1);
   $('o-new').hidden = !isNew;
   $('o-score').textContent = g.score;
   $('o-rank').textContent = rankOf(g.score);
@@ -1257,12 +1547,12 @@ function onGameOver(g) {
 function gridCells(grid) { return grid.length <= 40 ? grid.slice() : grid.slice(0, 38).concat('…', grid[grid.length - 1]); }
 
 function shareText(g) {
-  const head = mode === 'free' ? t('shHeadFree', g.score) : t('shHead', dayNo(g.date), g.score);
+  const head = mode === 'free' ? t('shHeadFree', g.score) : mode === 'boss' ? t('shHeadBoss', WEEK, g.score) : t('shHead', dayNo(g.date), g.score);
   const cells = gridCells(g.grid), rows = [];
   for (let i = 0; i < cells.length; i += 10) rows.push(cells.slice(i, i + 10).join(''));
   const lines = [head, t('shLine', g.maxIdx, zoneOf(g.maxIdx) + 1, zoneName(g.maxIdx), g.bestStreak), ...rows, t('shTitle', rankOf(g.score))];
   if (g.rank) lines.splice(2, 0, t('shRank', g.rank, g.rankTotal));
-  if (mode === 'free') { if (SHARE_URL) lines.push(t('shTry', SHARE_URL)); }
+  if (mode === 'free' || mode === 'boss') { if (SHARE_URL) lines.push(t('shTry', SHARE_URL)); }
   else if (SHARE_URL) lines.push(t('shBeat', `${SHARE_URL}#vs-${g.score}-${g.date}`));
   else lines.push(t('shCode', `vs-${g.score}-${g.date}`));
   lines.push(t('shApp', APP_STORE_URL));   // dẫn người nhận tới App Store để tải app
@@ -1551,6 +1841,7 @@ window.addEventListener('keydown', e => {
   const tg = e.target && e.target.tagName;
   if (tg === 'INPUT' || tg === 'TEXTAREA') return;            // đang gõ tên thì không điều khiển game
   if (boardOpen) { if (e.code === 'Escape') closeBoard(); return; }
+  if (skinsOpen) { if (e.code === 'Escape') closeSkins(); return; }
   if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp') {
     if (state === 'play' && game) { e.preventDefault(); audio(); launch(game); }
     else if (state === 'over' && e.code === 'Space') { e.preventDefault(); $('b-retry').click(); }
@@ -1560,6 +1851,10 @@ window.addEventListener('keydown', e => {
 function goMenu() { state = 'menu'; $('over').hidden = true; $('hud').hidden = true; $('menu').hidden = false; refreshMenu(); }
 $('b-daily').addEventListener('click', () => { const d = getDaily(); if (d.used < triesTotal(d)) startRun('daily'); else watchForBonus(); });
 $('b-free').addEventListener('click', startFree);
+$('b-boss').addEventListener('click', () => startRun('boss'));
+$('b-skins').addEventListener('click', openSkins);
+$('b-skins-close').addEventListener('click', closeSkins);
+$('skins').addEventListener('click', e => { if (e.target === $('skins')) closeSkins(); });
 $('b-bonus').addEventListener('click', watchForBonus);
 $('b-revive').addEventListener('click', watchForRevive);
 $('b-challenge').addEventListener('click', acceptChallenge);
@@ -1578,6 +1873,9 @@ window.addEventListener('resize', resize);
 
 /* ---------- boot ---------- */
 resize();
+loadSkin();
+checkUnlocks(getStats(), false);   // người chơi cũ đã đủ điều kiện thì hiện chấm báo có skin mới
+$('m-skin-dot').hidden = !store.get('qd-skin-dot', false);
 applyLang();
 if (!NATIVE) $('m-appstore').hidden = false;
 if (LB_ON) rpc('get_config', {}).then(c => {
@@ -1596,6 +1894,10 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__qd = {
   get cfg() { return CFG; }, setCfg(o) { Object.assign(CFG, o); }, ads: ADS,
+  get season() { return SEASON; }, setSeason(x) { SEASON = x || ''; refreshMenu(); }, stats: getStats, skins: SKINS, get skin() { return curSkin.id; },
+  // chơi thử một bản đồ cụ thể ở chế độ tự do (chỉ để kiểm thử)
+  playSeed(seed, o = {}) { startRun('free'); game = newRun(seed, Object.assign({ v2: true }, o)); },
+  setStats(o) { store.set('qd-stats', Object.assign(getStats(), o)); checkUnlocks(getStats(), true); }, newRun, week: WEEK, bossSeed,
   // chạy game thêm `sec` giây mà không cần khung hình (để kiểm thử khi trình duyệt bị ẩn)
   step(sec) { const g = state === 'menu' ? attract : game; if (!g) return; for (let i = 0; i < sec * 600; i++) update(g, 1 / 600); },
   get game() { return game; }, get attract() { return attract; }, launch: () => game && launch(game),
