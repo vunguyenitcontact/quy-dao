@@ -194,6 +194,18 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
 .skin .bar{width:80%;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
 .skin .bar span{display:block;height:100%;background:var(--sun)}
 
+/* màu theo mùa lễ */
+body[data-season=xmas] .logo{text-shadow:0 0 34px rgba(255,255,255,.45),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=xmas] .logo .l2{color:#ff5a64;text-shadow:0 0 34px rgba(255,90,100,.6),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=xmas] .season{background:linear-gradient(135deg,rgba(255,77,94,.24),rgba(63,208,122,.2));border-color:rgba(255,255,255,.35);font-weight:600;font-size:14px}
+body[data-season=xmas] .eyebrow{color:#8dffc0}
+body[data-season=newyear] .logo .l2{text-shadow:0 0 40px rgba(255,214,107,.8),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=newyear] .season{background:rgba(255,214,107,.18);border-color:rgba(255,214,107,.6);font-weight:600;font-size:14px}
+body[data-season=tet] .logo{color:#fff1c2;text-shadow:0 0 34px rgba(255,60,40,.6),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=tet] .logo .l2{color:#ffd34d;text-shadow:0 0 34px rgba(255,211,77,.7),0 4px 0 rgba(0,0,0,.25)}
+body[data-season=tet] .season{background:linear-gradient(135deg,rgba(214,32,32,.45),rgba(255,180,40,.25));border-color:rgba(255,211,77,.7);font-weight:600;font-size:14px}
+body[data-season=tet] .eyebrow{color:#ffd34d}
+
 #toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:var(--ink);color:var(--on-sun);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;transition:all .25s;max-width:calc(100% - 32px);text-align:center;box-sizing:border-box}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -896,37 +908,125 @@ function makeStars() {
 }
 const NEB = [[0.2, 0.25, 'rgba(124,90,255,0.20)'], [0.85, 0.6, 'rgba(255,110,170,0.13)'], [0.4, 0.95, 'rgba(70,200,255,0.12)']];
 // Trang trí mùa lễ: tuyết (Giáng Sinh), pháo hoa (Năm Mới, Tết), hoa mai (Tết). Không lưu trạng thái: vị trí tính theo thời gian.
-const FLAKES = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.8 + Math.random() * 2.2, v: 0.3 + Math.random() * 0.7, ph: Math.random() * TAU }));
-const FW_COL = ['#ffd66b', '#ff8fb1', '#7ef0ff', '#ffffff', '#ff5e5e'];
-function drawSeason(now, camPx) {
-  ctx.fillStyle = STINT[SEASON]; ctx.fillRect(0, 0, cssW, cssH);
-  if (reduceMotion) return;
-  if (SEASON === 'xmas' || SEASON === 'tet') {
-    const n = SEASON === 'xmas' ? FLAKES.length : 22;
-    for (let i = 0; i < n; i++) {
-      const f = FLAKES[i], y = ((f.y * cssH + now * f.v * 38 - camPx * 0.05) % cssH + cssH) % cssH, x = f.x * cssW + Math.sin(now * 0.7 + f.ph) * 14;
-      if (SEASON === 'xmas') { ctx.globalAlpha = 0.35 + f.v * 0.5; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, f.s, 0, TAU); ctx.fill(); }
-      else {   // hoa mai vàng năm cánh
-        ctx.globalAlpha = 0.75; ctx.fillStyle = '#ffd34d';
-        const rr = 2.2 + f.s, rot = now * f.v + f.ph;
-        for (let k = 0; k < 5; k++) { const a = rot + k * TAU / 5; ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, rr * 0.75, 0, TAU); ctx.fill(); }
-        ctx.fillStyle = '#d9480f'; ctx.beginPath(); ctx.arc(x, y, rr * 0.5, 0, TAU); ctx.fill();
-      }
+// Trang trí mùa lễ (không lưu trạng thái: vị trí tính theo thời gian).
+//  Giáng Sinh: dây đèn nháy, tuyết rơi, bông tuyết lớn bay phía trước
+//  Năm Mới: pháo hoa và kim tuyến vàng
+//  Tết: đèn lồng đỏ, hoa mai rơi, pháo hoa
+// Dây đèn và đèn lồng chỉ hiện ở menu và màn kết quả để không che điểm số khi đang chơi.
+const FLAKES = Array.from({ length: 130 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random(), v: 0.35 + Math.random() * 0.65, ph: Math.random() * TAU }));
+const FW_COL = ['#ffd66b', '#ff8fb1', '#7ef0ff', '#ffffff', '#ff5e5e', '#8dff9a'];
+const BULBS = ['#ff4d5e', '#3fd07a', '#ffd66b', '#5ab4ff'];
+const fall = (f, tm, speed, sway) => [f.x * cssW + Math.sin(tm * 0.6 + f.ph) * sway, ((f.y * (cssH + 40) + tm * f.v * speed) % (cssH + 40)) - 20];
+function glowDot(x, y, r, col, a) {
+  const gr = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+  gr.addColorStop(0, hexA(col, a)); gr.addColorStop(1, hexA(col, 0));
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, TAU); ctx.fill();
+  ctx.fillStyle = hexA(col, Math.min(1, a + 0.3)); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+function crystal(x, y, r, rot, a) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.strokeStyle = `rgba(235,248,255,${a})`; ctx.lineWidth = Math.max(1, r * 0.13); ctx.lineCap = 'round';
+  for (let k = 0; k < 6; k++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r);
+    ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.28, -r * 0.8); ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.28, -r * 0.8);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function garland(tm, top) {
+  const swags = Math.max(2, Math.round(cssW / 260)), sw = cssW / swags, sag = 26;
+  ctx.strokeStyle = 'rgba(30,60,40,0.9)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= swags * 24; i++) { const x = i * sw / 24, u = (x % sw) / sw; const y = top + sag * 4 * u * (1 - u); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  const per = 7;
+  for (let k = 0; k < swags * per; k++) {
+    const x = (k + 0.5) * sw / per, u = (x % sw) / sw, y = top + sag * 4 * u * (1 - u) + 7;
+    const col = BULBS[k % 4], a = 0.45 + 0.45 * (0.5 + 0.5 * Math.sin(tm * 3 + k * 1.9));
+    glowDot(x, y, 4, col, a);
+  }
+}
+function lanterns(tm, top, below) {
+  const xs = cssW < 500 ? [0.08, 0.92] : [0.08, 0.24, 0.76, 0.92];
+  xs.forEach((fx, i) => {
+    const len = cssW < 500 ? below - top + 4 : 26 + (i % 2) * 22, ang = Math.sin(tm * 1.3 + i * 1.7) * 0.07, sz = cssW < 500 ? 0.85 : 1;
+    ctx.save(); ctx.translate(fx * cssW, top); ctx.rotate(ang); ctx.scale(sz, sz);
+    ctx.strokeStyle = 'rgba(255,211,77,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -top); ctx.lineTo(0, len); ctx.stroke();
+    const cy = len + 24;
+    const gl = ctx.createRadialGradient(0, cy, 4, 0, cy, 60); gl.addColorStop(0, 'rgba(255,90,60,0.45)'); gl.addColorStop(1, 'rgba(255,90,60,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, cy, 60, 0, TAU); ctx.fill();
+    const body = ctx.createRadialGradient(-6, cy - 6, 2, 0, cy, 26); body.addColorStop(0, '#ff8a5c'); body.addColorStop(0.6, '#e0261f'); body.addColorStop(1, '#8f1010');
+    ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, cy, 22, 25, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,211,77,0.55)'; ctx.lineWidth = 1.2;
+    for (const k of [-0.55, 0, 0.55]) { ctx.beginPath(); ctx.ellipse(0, cy, 22 * Math.abs(k) + 0.5, 25, 0, -Math.PI / 2, Math.PI / 2, k < 0); ctx.stroke(); }
+    ctx.fillStyle = '#ffd34d'; ctx.fillRect(-11, cy - 29, 22, 6); ctx.fillRect(-11, cy + 23, 22, 6);
+    ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 1.4;
+    for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * 1.6, cy + 29); ctx.lineTo(k * 2.2 + Math.sin(tm * 2 + i) * 2, cy + 46); ctx.stroke(); }
+    ctx.restore();
+  });
+}
+function fireworks(now, period, count, size = 0.2) {
+  const slot = Math.floor(now / period);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let sl = slot - 2; sl <= slot; sl++) {
+    const R = mulberry32(sl * 7919 + 13), cx = (0.1 + R() * 0.8) * cssW, cy = cssH * (0.06 + R() * 0.3), col = FW_COL[Math.floor(R() * FW_COL.length)], col2 = FW_COL[Math.floor(R() * FW_COL.length)], age = now - sl * period;
+    if (age > 1.8) continue;
+    const k = age / 1.8, rad = (1 - Math.pow(1 - k, 3)) * Math.min(cssW, 460) * size;
+    if (k < 0.08) { glowDot(cx, cy, 6, '#ffffff', 0.9 * (1 - k / 0.08)); }
+    for (let i = 0; i < count; i++) {
+      const a = i * TAU / count + R() * 0.1, rr = rad * (0.85 + R() * 0.3), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr + k * k * 40;
+      const c = i % 2 ? col : col2, al = (1 - k) * 0.95;
+      ctx.strokeStyle = hexA(c, al * 0.5); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * rr * 0.7, cy + Math.sin(a) * rr * 0.7 + k * k * 30); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = hexA(c, al); ctx.beginPath(); ctx.arc(x, y, 2.2 * (1 - k) + 0.8, 0, TAU); ctx.fill();
     }
   }
-  if (SEASON === 'newyear' || SEASON === 'tet') {
-    const P = 1.4, slot = Math.floor(now / P);
-    ctx.globalCompositeOperation = 'lighter';
-    for (let sl = slot - 1; sl <= slot; sl++) {
-      const R = mulberry32(sl * 7919 + 13), cx = R() * cssW, cy = cssH * (0.08 + R() * 0.35), col = FW_COL[Math.floor(R() * FW_COL.length)], age = now - sl * P;
-      if (age > 1.3) continue;
-      const k = age / 1.3, rad = (1 - Math.pow(1 - k, 3)) * Math.min(cssW, 420) * 0.16;
-      ctx.globalAlpha = (1 - k) * 0.8; ctx.fillStyle = col;
-      for (let i = 0; i < 20; i++) { const a = i * TAU / 20; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad + k * k * 26, 1.8 * (1 - k) + 0.6, 0, TAU); ctx.fill(); }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+function blossom(x, y, rr, rot, a) {
+  ctx.globalAlpha = a; ctx.fillStyle = '#ffd34d';
+  for (let k = 0; k < 5; k++) { const an = rot + k * TAU / 5; ctx.beginPath(); ctx.ellipse(x + Math.cos(an) * rr, y + Math.sin(an) * rr, rr * 0.85, rr * 0.65, an, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#e8590c'; ctx.beginPath(); ctx.arc(x, y, rr * 0.45, 0, TAU); ctx.fill();
   ctx.globalAlpha = 1;
+}
+// layer 'back': sau thế giới game; 'front': trước thế giới game (vẽ trong toạ độ màn hình)
+// vùng an toàn phía trên (tai thỏ / Dynamic Island) và đáy nút EN/VI, đo từ chính nút đó
+function topInsets() {
+  const el = document.querySelector('.lang'), r = el && el.getBoundingClientRect();
+  return r && r.height ? { safe: Math.max(0, r.top - 14), below: r.bottom } : { safe: 0, below: 60 };
+}
+function drawSeason(now, layer) {
+  const tm = reduceMotion ? 0 : now, playing = state === 'play';
+  if (layer === 'back') {
+    ctx.fillStyle = STINT[SEASON]; ctx.fillRect(0, 0, cssW, cssH);
+    if (SEASON === 'xmas') {
+      for (let i = 20; i < FLAKES.length; i++) {
+        const f = FLAKES[i], [x, y] = fall(f, tm, 42, 18), r = 1.3 + f.s * 2.4;
+        ctx.globalAlpha = 0.5 + f.s * 0.45; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (SEASON === 'newyear') {
+      if (!reduceMotion) fireworks(now, 0.55, 34, 0.27);
+      for (let i = 0; i < 60; i++) {
+        const f = FLAKES[i], [x, y] = fall(f, tm, 55, 10);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(tm * (1 + f.v * 3) + f.ph); ctx.fillStyle = i % 3 ? '#ffd66b' : '#fff3c4'; ctx.globalAlpha = 0.9; ctx.fillRect(-4.5, -2, 9, 4); ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    } else if (SEASON === 'tet') {
+      if (!reduceMotion) fireworks(now, 1.1, 26);
+      for (let i = 20; i < 60; i++) { const f = FLAKES[i], [x, y] = fall(f, tm, 30, 22); blossom(x, y, 3 + f.s * 3, tm * f.v + f.ph, 0.85); }
+    }
+    return;
+  }
+  // phía trước
+  if (SEASON === 'xmas') {
+    for (let i = 0; i < 20; i++) { const f = FLAKES[i], [x, y] = fall(f, tm, 60, 30); crystal(x, y, 6 + f.s * 7, tm * 0.5 + f.ph, playing ? 0.45 : 0.85); }
+    if (!playing) garland(tm, topInsets().safe + 4);
+  } else if (SEASON === 'tet') {
+    for (let i = 0; i < 12; i++) { const f = FLAKES[i], [x, y] = fall(f, tm, 45, 30); blossom(x, y, 6 + f.s * 4, tm * f.v + f.ph, playing ? 0.5 : 0.95); }
+    if (!playing) { const ti = topInsets(); lanterns(tm, ti.safe, ti.below); }
+  }
 }
 
 function draw(g) {
@@ -952,7 +1052,7 @@ function draw(g) {
     ctx.fillRect(s.x, y, s.s, s.s);
   }
   ctx.globalAlpha = 1;
-  if (SEASON) drawSeason(now, camPx);
+  if (SEASON) drawSeason(now, 'back');
 
   let sx = 0, sy = 0;
   if (g.shake > 0.3 && !reduceMotion) { sx = (Math.random() - 0.5) * g.shake; sy = (Math.random() - 0.5) * g.shake; }
@@ -1097,6 +1197,7 @@ function draw(g) {
   }
   ctx.globalAlpha = 1;
 
+  if (SEASON) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSeason(now, 'front'); }
   // chớp sáng khi nổ (bỏ qua nếu người chơi bật giảm chuyển động)
   if (g.flash > 0.02 && !reduceMotion) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1317,7 +1418,8 @@ function seasonOf(day) {
 }
 let SEASON = seasonOf(TODAY);
 try { const q = new URLSearchParams(location.search).get('season'); if (q != null) SEASON = ['xmas', 'newyear', 'tet'].includes(q) ? q : ''; } catch (e) {}
-const STINT = { xmas: 'rgba(40,170,100,0.07)', newyear: 'rgba(255,200,80,0.05)', tet: 'rgba(230,40,40,0.10)' };
+const STINT = { xmas: 'rgba(20,150,110,0.13)', newyear: 'rgba(255,180,60,0.08)', tet: 'rgba(210,25,25,0.2)' };
+function applySeason() { if (SEASON) document.body.dataset.season = SEASON; else delete document.body.dataset.season; }
 
 // Màn trùm tuần: một bản đồ khó hơn cho cả tuần (thứ Hai tới Chủ nhật, giờ Việt Nam), ai cũng chung một màn
 const WEEK = Math.floor((dayNo(TODAY) + 2) / 7) + 1;
@@ -1902,6 +2004,7 @@ window.addEventListener('resize', resize);
 
 /* ---------- boot ---------- */
 resize();
+applySeason();
 loadSkin();
 checkUnlocks(getStats(), false);   // người chơi cũ đã đủ điều kiện thì hiện chấm báo có skin mới
 $('m-skin-dot').hidden = !store.get('qd-skin-dot', false);
@@ -1923,7 +2026,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__qd = {
   get cfg() { return CFG; }, setCfg(o) { Object.assign(CFG, o); }, ads: ADS,
-  get season() { return SEASON; }, setSeason(x) { SEASON = x || ''; refreshMenu(); }, stats: getStats, skins: SKINS, get skin() { return curSkin.id; },
+  get season() { return SEASON; }, setSeason(x) { SEASON = x || ''; applySeason(); refreshMenu(); }, stats: getStats, skins: SKINS, get skin() { return curSkin.id; },
   // chơi thử một bản đồ cụ thể ở chế độ tự do (chỉ để kiểm thử)
   playSeed(seed, o = {}) { startRun('free'); game = newRun(seed, Object.assign({ v2: true }, o)); },
   setStats(o) { store.set('qd-stats', Object.assign(getStats(), o)); checkUnlocks(getStats(), true); }, newRun, week: WEEK, bossSeed,
