@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#08091f">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Orbit Hop">
-<meta property="og:title" content="Orbit Hop: how many planets can you clear?">
-<meta property="og:description" content="Tap at the right moment to sling your comet from planet to planet. One new map a day, the same map for everyone.">
+<meta property="og:site_name" content="Quỹ Đạo: Orbit Hop">
+<meta property="og:title" content="Quỹ Đạo: Orbit Hop – how many planets can you clear?">
+<link rel="canonical" href="https://vunguyenitcontact.github.io/quy-dao/">
+<meta name="apple-itunes-app" content="app-id=6836128556">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Quỹ Đạo: Orbit Hop","alternateName":["Orbit Hop","Quỹ Đạo","Quy Dao"],"description":"One-tap arcade game: sling your comet from planet to planet before the countdown ring runs out. One new map a day, the same map for every player.","url":"https://vunguyenitcontact.github.io/quy-dao/","image":"https://vunguyenitcontact.github.io/quy-dao/og.png","genre":["Arcade","Casual"],"gamePlatform":["iOS","Web browser"],"applicationCategory":"Game","operatingSystem":"iOS, Web","inLanguage":["en","vi"],"author":{"@type":"Person","name":"Vu Nguyen"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://apps.apple.com/app/id6836128556"]}
+</script>
+<meta property="og:description" content="Quỹ Đạo: Orbit Hop is a free one-tap space game. Sling your comet from planet to planet; one new map a day, the same map for everyone. Play in your browser or get the iPhone app.">
 <meta property="og:url" content="https://vunguyenitcontact.github.io/quy-dao/">
 <meta property="og:image" content="https://vunguyenitcontact.github.io/quy-dao/og.png">
 <meta property="og:image:width" content="1200">
@@ -20,9 +25,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Orbit Hop">
-<title>Orbit Hop</title>
+<title>Quỹ Đạo: Orbit Hop</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Tap at the right moment to sling your comet from planet to planet. One new map a day, the same map for everyone.">
+<meta name="description" content="Quỹ Đạo: Orbit Hop is a free one-tap space game. Sling your comet from planet to planet; one new map a day, the same map for everyone. Play in your browser or get the iPhone app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Tektur:wght@600;800&display=swap">
@@ -213,6 +218,7 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
     </ul>
     <p class="best" id="m-best"></p>
     <button class="link" id="b-mute">Sound: on</button>
+    <a class="link" id="m-appstore" href="https://apps.apple.com/app/id6836128556" target="_blank" rel="noopener" data-i18n="getApp" hidden>Get the iPhone app</a>
   </div>
 </div>
 
@@ -291,6 +297,7 @@ body{background:var(--space-deep);color:var(--ink);font-family:var(--f-body);fon
 'use strict';
 // Điền link chia sẻ công khai của game vào đây (để trống thì không chèn link)
 const SHARE_URL = 'https://vunguyenitcontact.github.io/quy-dao/';
+const APP_STORE_URL = 'https://apps.apple.com/app/id6836128556';
 // Bảng xếp hạng (Supabase). Để trống cả hai thì game ẩn hẳn bảng xếp hạng.
 // SB_KEY là khoá CÔNG KHAI (anon / publishable), an toàn khi nằm trong mã nguồn: bảng điểm đã khoá, chỉ gọi được 3 hàm.
 const SB_URL = 'https://nomxgglbwziexlploehg.supabase.co';
@@ -333,7 +340,7 @@ const FD = "'Tektur', 'Exo 2', system-ui, sans-serif";   // font tiêu đề, d�
 const FB = "'Exo 2', system-ui, sans-serif";             // font chữ thường trên canvas
 const I18N = {
   en: {
-    name1: 'Orbit', name2: 'Hop', title: 'Orbit Hop',
+    name1: 'Orbit', name2: 'Hop', title: 'Quỹ Đạo: Orbit Hop',
     canvasAria: 'Game area: tap to launch the comet', muteAria: 'Toggle sound',
     tag: 'Tap at the right moment to sling your comet from planet to planet. One new map a day, the same map for everyone.',
     accept: 'Accept challenge', daily: 'Daily challenge', dailyOut: 'No tries left today',
@@ -368,7 +375,7 @@ const I18N = {
     share: 'Share score', shareSub: 'challenge friends', backHome: 'Back to menu', gridAria: 'Jump history', copyAria: 'Result to copy',
     shHeadFree: s => `🌠 ORBIT HOP · Free play — ${s} pts`, shHead: (n, s) => `🌠 ORBIT HOP #${n} — ${s} pts`,
     shLine: (p, z, zn, st) => `🪐 ${p} planets · Zone ${z} (${zn}) · 🔥 streak ${st}`, shRank: (r, n) => `🏆 Rank ${r}/${n} today`,
-    shTitle: r => `Title: ${r}`, shTry: u => `Play it 👉 ${u}`, shBeat: u => `Beat my score 👉 ${u}`, shCode: c => `Challenge code: ${c}`,
+    shTitle: r => `Title: ${r}`, shApp: u => `iPhone app 👉 ${u}`, getApp: 'Get the iPhone app on the App Store', shTry: u => `Play it 👉 ${u}`, shBeat: u => `Beat my score 👉 ${u}`, shCode: c => `Challenge code: ${c}`,
     copied: 'Copied! Paste it in a chat to challenge your friends', copyManual: 'Select and copy the text below',
     lbNeedName: "Enter a name to put your score on today's ranking.", lbSending: 'Sending your score…', lbSent: 'Score sent.',
     lbRank: (r, n) => `Rank <b>#${r}</b> of ${n} ${n === 1 ? 'player' : 'players'} today`, lbYourBest: s => ` (your best: ${s})`,
@@ -393,7 +400,7 @@ const I18N = {
     nameShort: 'Name needs at least 2 characters', nameSaved: 'Name saved', nameSavedNoSync: "Name saved, but the ranking hasn't updated yet"
   },
   vi: {
-    name1: 'Quỹ', name2: 'Đạo', title: 'Quỹ Đạo',
+    name1: 'Quỹ', name2: 'Đạo', title: 'Quỹ Đạo: Orbit Hop',
     canvasAria: 'Màn chơi: chạm để phóng sao chổi', muteAria: 'Tắt/bật âm thanh',
     tag: 'Chạm đúng lúc để phóng sao chổi qua từng hành tinh. Mỗi ngày một bản đồ mới, ai cũng chơi chung một bản đồ.',
     accept: 'Nhận thách đấu', daily: 'Thử thách hôm nay', dailyOut: 'Hết lượt hôm nay',
@@ -428,7 +435,7 @@ const I18N = {
     share: 'Khoe điểm', shareSub: 'thách bạn bè', backHome: 'Về màn hình chính', gridAria: 'Lịch sử từng cú nhảy', copyAria: 'Kết quả để chép',
     shHeadFree: s => `🌠 QUỸ ĐẠO · Tự do — ${s} điểm`, shHead: (n, s) => `🌠 QUỸ ĐẠO #${n} — ${s} điểm`,
     shLine: (p, z, zn, st) => `🪐 ${p} hành tinh · Vùng ${z} (${zn}) · 🔥 chuỗi ${st}`, shRank: (r, n) => `🏆 Hạng ${r}/${n} hôm nay`,
-    shTitle: r => `Danh hiệu: ${r}`, shTry: u => `Chơi thử 👉 ${u}`, shBeat: u => `Vượt mặt mình đi 👉 ${u}`, shCode: c => `Mã thách đấu: ${c}`,
+    shTitle: r => `Danh hiệu: ${r}`, shApp: u => `App iPhone 👉 ${u}`, getApp: 'Tải app iPhone trên App Store', shTry: u => `Chơi thử 👉 ${u}`, shBeat: u => `Vượt mặt mình đi 👉 ${u}`, shCode: c => `Mã thách đấu: ${c}`,
     copied: 'Đã chép! Dán vào Messenger, Zalo hay TikTok để thách bạn bè', copyManual: 'Bôi đen và chép đoạn bên dưới nhé',
     lbNeedName: 'Nhập tên để ghi điểm lên bảng xếp hạng hôm nay.', lbSending: 'Đang gửi điểm lên bảng xếp hạng…', lbSent: 'Đã gửi điểm.',
     lbRank: (r, n) => `Hạng <b>#${r}</b> trong ${n} người chơi hôm nay`, lbYourBest: s => ` (điểm tốt nhất của bạn: ${s})`,
@@ -1220,6 +1227,7 @@ function onGameOver(g) {
   state = 'over';
   let best, isNew = false;
   // Chơi tự do: đếm số ván để biết khi nào hiện quảng cáo toàn màn hình (đếm một lần mỗi ván, kể cả khi hồi sinh)
+  if (!g.reviewCounted) { g.reviewCounted = true; store.set('qd-runs-total', store.get('qd-runs-total', 0) + 1); }
   if (mode === 'free' && !g.counted) { g.counted = true; store.set('qd-free-total', store.get('qd-free-total', 0) + 1); store.set('qd-free-since', store.get('qd-free-since', 0) + 1); }
   // Hỏi quyền theo dõi của Apple sau ván đầu tiên (không hỏi ngay lúc mở app)
   if (ADS.native && CFG.ads_enabled && !store.get('qd-att-asked', false)) { store.set('qd-att-asked', true); setTimeout(() => { try { NATIVE.postMessage({ type: 'att' }); } catch (e) {} }, 1200); }
@@ -1271,6 +1279,7 @@ function onGameOver(g) {
   $('hud').hidden = true;
   $('over').hidden = false;
   retry.focus({ preventScroll: true });
+  maybeAskReview(isNew);
   if (g.bonus && !CFG.bonus_tries_ranked) { $('o-rankbox').hidden = false; $('o-nameform').hidden = true; $('o-rules').hidden = true; $('o-rankmsg').textContent = t('bonusUnranked'); }
   else showRankBox(g);
 }
@@ -1285,6 +1294,7 @@ function shareText(g) {
   if (mode === 'free') { if (SHARE_URL) lines.push(t('shTry', SHARE_URL)); }
   else if (SHARE_URL) lines.push(t('shBeat', `${SHARE_URL}#vs-${g.score}-${g.date}`));
   else lines.push(t('shCode', `vs-${g.score}-${g.date}`));
+  lines.push(t('shApp', APP_STORE_URL));   // dẫn người nhận tới App Store để tải app
   return lines.join('\n');
 }
 function share() {
@@ -1316,7 +1326,7 @@ function toggleMute() { muted = !muted; store.set('qd-mute', muted); renderMute(
 let IS_TOP = false; try { IS_TOP = window.top === window.self; } catch (e) {}
 const LB_ON = !!(SB_URL && SB_KEY) && IS_TOP;
 // Công tắc từ xa (bảng app_config trên Supabase). Giá trị mặc định dùng khi chưa tải được.
-const CFG_DEFAULT = { ads_enabled: true, interstitial_every: 3, interstitial_min_seconds: 180, interstitial_grace_runs: 5, bonus_tries_enabled: true, bonus_tries_max: 2, bonus_tries_ranked: true, revive_enabled: false };
+const CFG_DEFAULT = { ads_enabled: true, interstitial_every: 3, interstitial_min_seconds: 180, interstitial_grace_runs: 5, bonus_tries_enabled: true, bonus_tries_max: 2, bonus_tries_ranked: true, revive_enabled: false, review_prompt_enabled: true, review_min_runs: 5 };
 let CFG = Object.assign({}, CFG_DEFAULT, store.get('qd-cfg', {}));
 function rpc(fn, args) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -1482,6 +1492,17 @@ if (LB_ON) {
   });
 } else $('m-row').style.gridTemplateColumns = '1fr';
 
+/* ---------- xin đánh giá trên App Store ---------- */
+// Chỉ trong app, khi người chơi vừa lập kỷ lục mới, sau ít nhất N ván, tối đa một lần mỗi 30 ngày
+// (Apple còn tự giới hạn 3 lần mỗi năm và có thể không hiện hộp).
+function maybeAskReview(isNew) {
+  if (!NATIVE || !isNew || !CFG.review_prompt_enabled) return;
+  if (store.get('qd-runs-total', 0) < (Number(CFG.review_min_runs) || 0)) return;
+  if (Date.now() - store.get('qd-review-at', 0) < 30 * 864e5) return;
+  store.set('qd-review-at', Date.now());
+  setTimeout(() => { if (state === 'over') { try { NATIVE.postMessage({ type: 'review' }); } catch (e) {} } }, 1500);
+}
+
 /* ---------- quảng cáo ---------- */
 function pauseAudio() { try { if (ac) ac.suspend(); } catch (e) {} }
 function resumeAudio() { try { if (ac && !muted) ac.resume(); } catch (e) {} }
@@ -1587,6 +1608,7 @@ window.addEventListener('resize', resize);
 /* ---------- boot ---------- */
 resize();
 applyLang();
+if (!NATIVE) $('m-appstore').hidden = false;
 if (LB_ON) rpc('get_config', {}).then(c => {
   if (!c || typeof c !== 'object') return;
   CFG = Object.assign({}, CFG_DEFAULT, c); store.set('qd-cfg', c);
