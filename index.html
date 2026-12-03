@@ -1815,9 +1815,9 @@ function onGameOver(g) {
   if (g.auto) { attract = newRun(randSeed(), { auto: true }); return; }
   state = 'over';
   let best, isNew = false;
-  // Chơi tự do: đếm số ván để biết khi nào hiện quảng cáo toàn màn hình (đếm một lần mỗi ván, kể cả khi hồi sinh)
+  // Chơi tự do và màn trùm: đếm số ván (chung một bộ đếm) để biết khi nào hiện quảng cáo toàn màn hình (đếm một lần mỗi ván, kể cả khi hồi sinh)
   if (!g.reviewCounted) { g.reviewCounted = true; store.set('qd-runs-total', store.get('qd-runs-total', 0) + 1); }
-  if (mode === 'free' && !g.counted) { g.counted = true; store.set('qd-free-total', store.get('qd-free-total', 0) + 1); store.set('qd-free-since', store.get('qd-free-since', 0) + 1); }
+  if ((mode === 'free' || mode === 'boss') && !g.counted) { g.counted = true; store.set('qd-free-total', store.get('qd-free-total', 0) + 1); store.set('qd-free-since', store.get('qd-free-since', 0) + 1); }
   // Hỏi quyền theo dõi của Apple sau ván đầu tiên (không hỏi ngay lúc mở app)
   if (ADS.native && CFG.ads_enabled && !store.get('qd-att-asked', false)) { store.set('qd-att-asked', true); setTimeout(() => { try { NATIVE.postMessage({ type: 'att' }); } catch (e) {} }, 1200); }
   const counts = !g.bonus || CFG.bonus_tries_ranked;   // lượt thêm có tính lên bảng xếp hạng không
@@ -1920,7 +1920,7 @@ function toggleMute() { muted = !muted; store.set('qd-mute', muted); renderMute(
 let IS_TOP = false; try { IS_TOP = window.top === window.self; } catch (e) {}
 const LB_ON = !!(SB_URL && SB_KEY) && IS_TOP;
 // Công tắc từ xa (bảng app_config trên Supabase). Giá trị mặc định dùng khi chưa tải được.
-const CFG_DEFAULT = { ads_enabled: true, interstitial_every: 3, interstitial_min_seconds: 180, interstitial_grace_runs: 5, bonus_tries_enabled: true, bonus_tries_max: 2, bonus_tries_ranked: true, revive_enabled: false, review_prompt_enabled: true, review_min_runs: 5 };
+const CFG_DEFAULT = { ads_enabled: true, interstitial_every: 3, interstitial_min_seconds: 180, interstitial_grace_runs: 5, bonus_tries_enabled: true, bonus_tries_max: 2, bonus_tries_ranked: true, revive_enabled: false, review_prompt_enabled: true, review_min_runs: 5, boss_interstitial_enabled: true };
 let CFG = Object.assign({}, CFG_DEFAULT, store.get('qd-cfg', {}));
 function rpc(fn, args) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -2149,15 +2149,20 @@ function shouldInterstitial() {
   if (store.get('qd-free-since', 0) < every) return false;
   return Date.now() - store.get('qd-last-ad', 0) >= (Number(CFG.interstitial_min_seconds) || 0) * 1000;
 }
-function startFree() {
+// Chơi tự do và màn trùm tuần: trước khi vào ván mới, hiện quảng cáo toàn màn hình nếu đủ điều kiện.
+// Hai chế độ dùng chung bộ đếm, nên chuyển qua lại cũng không bị quảng cáo dày hơn.
+function startWithAd(md) {
   if (ADS.busy) return;
-  if (!shouldInterstitial()) { startRun('free'); return; }
+  if (reloadForNewDay()) return;
+  if (md === 'boss' && !CFG.boss_interstitial_enabled) { startRun(md); return; }
+  if (!shouldInterstitial()) { startRun(md); return; }
   withAd('interstitial').then(r => {
     if (r === 'busy') return;
     if (r === 'shown') { store.set('qd-free-since', 0); store.set('qd-last-ad', Date.now()); }
-    startRun('free');
+    startRun(md);
   });
 }
+const startFree = () => startWithAd('free');
 // Chơi tự do: xem quảng cáo có thưởng để bay tiếp từ hành tinh vừa rời (một lần mỗi ván)
 function watchForRevive() {
   const g = game;
@@ -2197,7 +2202,7 @@ window.addEventListener('keydown', e => {
 function goMenu() { state = 'menu'; if (reloadForNewDay()) return; $('over').hidden = true; $('hud').hidden = true; $('menu').hidden = false; refreshMenu(); }
 $('b-daily').addEventListener('click', () => { const d = getDaily(); if (d.used < triesTotal(d)) startRun('daily'); else watchForBonus(); });
 $('b-free').addEventListener('click', startFree);
-$('b-boss').addEventListener('click', () => startRun('boss'));
+$('b-boss').addEventListener('click', () => startWithAd('boss'));
 $('b-skins').addEventListener('click', openSkins);
 $('b-skins-close').addEventListener('click', closeSkins);
 $('skins').addEventListener('click', e => { if (e.target === $('skins')) closeSkins(); });
@@ -2207,7 +2212,7 @@ $('b-challenge').addEventListener('click', acceptChallenge);
 $('b-retry').addEventListener('click', () => {
   if (ADS.busy) return;
   const d = getDaily(), md = mode === 'daily' && d.used >= triesTotal(d) ? 'free' : mode;
-  if (md === 'free') startFree(); else startRun(md);
+  if (md === 'free' || md === 'boss') startWithAd(md); else startRun(md);
 });
 $('b-share').addEventListener('click', share);
 $('b-menu').addEventListener('click', goMenu);
