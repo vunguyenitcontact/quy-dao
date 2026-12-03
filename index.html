@@ -1758,7 +1758,20 @@ function untilMidnight() {
   return t('hm', Math.floor(mins / 60), mins % 60);
 }
 
+// Sang ngày mới (nửa đêm giờ Việt Nam) trong lúc app vẫn mở hoặc chạy nền: tải lại để có bản đồ, lượt chơi
+// và bảng xếp hạng của ngày mới. Trước đây app giữ "hôm nay" cũ, nên điểm (kể cả lượt xem quảng cáo) bị ghi vào ngày hôm trước.
+// Không tải lại khi đang chơi dở hay đang xem quảng cáo; ván đang chơi vẫn tính cho bản đồ của nó.
+const dayChanged = () => ymdVN(Date.now()) !== TODAY;
+function reloadForNewDay() {
+  if (!dayChanged() || state === 'play' || ADS.busy) return false;
+  location.reload();
+  return true;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reloadForNewDay(); });
+setInterval(() => { if (state === 'menu') reloadForNewDay(); }, 30000);
+
 function startRun(md) {
+  if (reloadForNewDay()) return;
   audio();
   let seed, target = 0, date = 0;
   if (md === 'daily') {
@@ -2117,6 +2130,7 @@ function withAd(kind) {
 function rewardToast(r) { toast(r === 'dismissed' ? t('adNotFinished') : t('adUnavailable')); }
 // Xem quảng cáo có thưởng để thêm một lượt Thử thách hôm nay, rồi vào chơi luôn
 function watchForBonus() {
+  if (reloadForNewDay()) return;
   if (!canBonus(getDaily())) return;
   withAd('rewarded').then(r => {
     if (r === 'busy') return;
@@ -2180,7 +2194,7 @@ window.addEventListener('keydown', e => {
   } else if (e.code === 'Escape' && state !== 'menu') goMenu();
   else if (e.code === 'KeyM') toggleMute();
 });
-function goMenu() { state = 'menu'; $('over').hidden = true; $('hud').hidden = true; $('menu').hidden = false; refreshMenu(); }
+function goMenu() { state = 'menu'; if (reloadForNewDay()) return; $('over').hidden = true; $('hud').hidden = true; $('menu').hidden = false; refreshMenu(); }
 $('b-daily').addEventListener('click', () => { const d = getDaily(); if (d.used < triesTotal(d)) startRun('daily'); else watchForBonus(); });
 $('b-free').addEventListener('click', startFree);
 $('b-boss').addEventListener('click', () => startRun('boss'));
